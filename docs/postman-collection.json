@@ -1,0 +1,11 @@
+{
+  "info": { "name": "Virtual Study Space", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:8080" }, { "key": "token", "value": "" }],
+  "item": [
+    { "name": "Register", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"learner@example.com\",\"password\":\"change-me\",\"displayName\":\"Learner\"}" }, "url": "{{baseUrl}}/api/auth/register" } },
+    { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"learner@example.com\",\"password\":\"change-me\"}" }, "url": "{{baseUrl}}/api/auth/login" } },
+    { "name": "List spaces", "request": { "method": "GET", "url": "{{baseUrl}}/api/spaces" } },
+    { "name": "List public rooms", "request": { "method": "GET", "url": "{{baseUrl}}/api/rooms?type=PUBLIC" } },
+    { "name": "List tasks", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/api/tasks" } }
+  ]
+}
