@@ -1,4 +1,5 @@
-import { productivityClient } from './productivityClient';
+import { productivityClient } from './productivityClient.js';
+
 export const taskApi = {
   list: async () => (await productivityClient.get('/tasks')).data,
   create: async (data) => (await productivityClient.post('/tasks', data)).data,
