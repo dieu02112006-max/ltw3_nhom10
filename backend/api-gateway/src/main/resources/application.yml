@@ -6,6 +6,10 @@ spring:
   cloud:
     gateway:
       routes:
+        - id: realtime-chat
+          uri: lb://realtime-service
+          predicates:
+            - Path=/api/rooms/*/chat
         - id: auth
           uri: lb://auth-service
           predicates:
