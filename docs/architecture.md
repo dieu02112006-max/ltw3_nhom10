@@ -1,13 +1,14 @@
-# Virtual Study Space — architecture
+# Kiến trúc Virtual Study Space
 
-The project is scoped to two backend services, as requested. The broader report in `nhom10.docx` is product context; its room, realtime, gateway, and discovery components are not included as running services here.
+Maven reactor nằm trong `backend/` và gồm `common-lib`, `discovery-server`, `api-gateway`, `auth-service`, `room-service`, `realtime-service` và `productivity-service`.
 
-| Part | Port | Responsibility | Database |
-| --- | ---: | --- | --- |
-| `auth-service` | 8081 | Account identity, registration, login, profile | `ltw3_nhom10` (`users`, `profiles`, `refresh_tokens`) |
-| `productivity-service` | 8084 | Tasks, notes, focus sessions, daily study stats | `ltw3_nhom10` (`tasks`, `notes`, `pomodoro_sessions`, `pomodoro_settings`, `study_stats`) |
-| React + Vite frontend | 5173 | Study dashboard, Pomodoro, tasks, notes, scene selection | — |
+| Thành phần | Cổng mặc định | Trách nhiệm |
+| --- | ---: | --- |
+| api-gateway | 8080 | Cổng vào cho API |
+| auth-service | 8081 | Tài khoản và hồ sơ |
+| room-service | 8082 | Danh mục không gian, phòng học và yêu thích |
+| realtime-service | 8083 | Chat và trạng thái học nhóm |
+| productivity-service | 8084 | Task, ghi chú và thống kê |
+| discovery-server | 8761 | Đăng ký và tìm dịch vụ |
 
-Both services connect to the existing MySQL schema shown in the project setup. They use separate tables in `ltw3_nhom10`; connection settings can be overridden with `DB_URL`, `DB_USER`, and `DB_PASSWORD`. `common-lib` is a Maven library, not a deployed service.
-
-The interface keeps room and shared-study entry points as product navigation. Room membership, chat, and online presence need a third service and are not backed by this two-service implementation. The dashboard saves its task list and quick note in browser storage so those interactions work in the frontend independently.
+Các cấu hình kết nối có thể ghi đè bằng biến môi trường. Tên database mặc định của ứng dụng là `ltw3_nhom10`.

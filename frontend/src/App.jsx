@@ -1,265 +1,149 @@
-import { useCallback, useMemo, useState } from 'react';
-import ChatPanel from './components/ChatPanel';
-import RoomModal from './components/RoomModal';
-import SpacesPanel from './components/SpacesPanel';
-import TimerWidget from './components/TimerWidget';
-import Toast from './components/Toast';
-import ToolRail from './components/ToolRail';
-import TopBar from './components/TopBar';
-import UtilityPanel from './components/UtilityPanel';
-import { getSpaceArt, getSpacePhoto, navGroups } from './constants/studySpaces';
-import { usePomodoroTimer } from './hooks/usePomodoroTimer';
-import { useStudyData, useToolItems } from './hooks/useStudyData';
-import { roomApi } from './api/roomApi';
+import { useEffect, useState } from 'react';
+import AdminApp from './AdminApp.jsx';
+import UserApp from './UserApp.jsx';
+import { authApi } from './api/authApi.js';
+import { profileApi } from './api/profileApi.js';
+
+function readSession() {
+  try {
+    const user = JSON.parse(localStorage.getItem('vs-user') || 'null');
+    const accessToken = localStorage.getItem('vs-token');
+    const refreshToken = localStorage.getItem('vs-refresh');
+    return accessToken && user ? { accessToken, refreshToken, user } : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(session) {
+  localStorage.setItem('vs-token', session.accessToken);
+  localStorage.setItem('vs-refresh', session.refreshToken);
+  localStorage.setItem('vs-user', JSON.stringify(session.user));
+}
+
+function clearSession() {
+  localStorage.removeItem('vs-token');
+  localStorage.removeItem('vs-refresh');
+  localStorage.removeItem('vs-user');
+}
 
 export default function App() {
-  const [activeTool, setActiveTool] = useState('spaces');
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All');
-  const [panelTab, setPanelTab] = useState('Videos');
-  const [chatOpen, setChatOpen] = useState(false);
-  const [modal, setModal] = useState('');
-  const [notice, setNotice] = useState('');
-  const [fullscreen, setFullscreen] = useState(false);
-  const [roomName, setRoomName] = useState('');
-  const [roomType, setRoomType] = useState('PUBLIC');
-  const [roomSpaceId, setRoomSpaceId] = useState('');
-  const [inviteCode, setInviteCode] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [session, setSession] = useState(null);
+  const [sessionReady, setSessionReady] = useState(false);
+  const [adminRoute, setAdminRoute] = useState(window.location.pathname === '/admin');
+  const [authMode, setAuthMode] = useState('');
 
-  const notify = useCallback((message) => {
-    setNotice(message);
-    window.clearTimeout(notify.timeoutId);
-    notify.timeoutId = window.setTimeout(() => setNotice(''), 3200);
+  useEffect(() => {
+    const saved = readSession();
+    if (!saved) {
+      clearSession();
+      setSessionReady(true);
+      return;
+    }
+
+    profileApi.me()
+      .then((response) => {
+        const user = response.data;
+        if (!user?.role) throw new Error('Không xác minh được tài khoản.');
+        const verified = { ...saved, user };
+        saveSession(verified);
+        setSession(verified);
+      })
+      .catch(() => {
+        clearSession();
+        setSession(null);
+      })
+      .finally(() => setSessionReady(true));
   }, []);
 
-  const {
-    activeSpace,
-    categories,
-    favoriteIds,
-    favorites,
-    loading,
-    rooms,
-    setActiveSpace,
-    spaces,
-    toggleFavorite,
-    loadData,
-  } = useStudyData(notify);
+  useEffect(() => {
+    const onPopState = () => setAdminRoute(window.location.pathname === '/admin');
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
-  const toolItems = useToolItems(activeTool);
-  const handleTimerComplete = useCallback(
-    () => notify('Phiên tập trung hoàn tất. Nghỉ một chút nhé!'),
-    [notify],
-  );
-  const timer = usePomodoroTimer(handleTimerComplete);
+  useEffect(() => {
+    if (!sessionReady || !adminRoute || session?.user?.role === 'ADMIN') return;
+    window.history.replaceState({}, '', '/');
+    setAdminRoute(false);
+  }, [adminRoute, session, sessionReady]);
 
-  const visibleSpaces = useMemo(() => {
-    const source = panelTab === 'Favorites' ? favorites : spaces;
-    const searchTerm = search.trim().toLocaleLowerCase('vi');
+  useEffect(() => {
+    const onSessionExpired = () => {
+      setSession(null);
+      setAdminRoute(false);
+      window.history.replaceState({}, '', '/');
+    };
+    window.addEventListener('vs-session-expired', onSessionExpired);
+    return () => window.removeEventListener('vs-session-expired', onSessionExpired);
+  }, []);
 
-    return source.filter((space) => {
-      const matchesCategory = category === 'All' || space.category === category;
-      const text = `${space.name} ${space.category} ${space.description ?? ''}`
-        .toLocaleLowerCase('vi');
+  function handleLogin(data) {
+    const next = { accessToken: data.accessToken, refreshToken: data.refreshToken, user: data.user };
+    saveSession(next);
+    setSession(next);
+    setAuthMode('');
+  }
 
-      return matchesCategory && text.includes(searchTerm);
-    });
-  }, [category, favorites, panelTab, search, spaces]);
-
-  const visibleRooms = useMemo(() => {
-    const searchTerm = search.trim().toLocaleLowerCase('vi');
-
-    return rooms.filter((room) => {
-      const text = `${room.name} ${room.space?.name ?? ''}`.toLocaleLowerCase('vi');
-      return text.includes(searchTerm);
-    });
-  }, [rooms, search]);
-
-  const selectTool = (tool) => {
-    setActiveTool(tool);
-
-    if (tool === 'rooms') setModal('join');
-
-    if (tool === 'timer') {
-      document.querySelector('.timer-widget')?.classList.add('widget-pulse');
-    }
-
-    const upcomingTools = ['sounds', 'calendar', 'media', 'more'];
-    if (upcomingTools.includes(tool)) {
-      const label = navGroups.flat().find((item) => item.id === tool)?.label ?? 'Tool';
-      notify(`${label} sẽ được kết nối trong phiên bản tiếp theo.`);
-    }
-  };
-
-  const openJoinModal = (room) => {
-    setInviteCode(room?.inviteCode ?? '');
-    setModal('join');
-  };
-
-  const createRoom = async (event) => {
-    event.preventDefault();
-    setBusy(true);
-
+  async function handleLogout() {
     try {
-      await roomApi.create({
-        name: roomName,
-        type: roomType,
-        spaceId: roomSpaceId ? Number(roomSpaceId) : activeSpace?.id ?? null,
-        maxMembers: 8,
-      });
-
-      setModal('');
-      setRoomName('');
-      await loadData();
-      notify('Study room created.');
-    } catch (error) {
-      const message = error.response?.status === 401
-        ? 'Đăng nhập để tạo phòng học.'
-        : 'Không tạo được phòng học. Kiểm tra API.';
-      notify(message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const joinRoom = async (event) => {
-    event.preventDefault();
-    setBusy(true);
-
-    try {
-      await roomApi.join(inviteCode);
-      setModal('');
-      setInviteCode('');
-      await loadData();
-      notify('Đã tham gia phòng học.');
-    } catch (error) {
-      const message = error.response?.status === 401
-        ? 'Đăng nhập để tham gia phòng học.'
-        : 'Mã phòng chưa đúng hoặc phòng đã đóng.';
-      notify(message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const toggleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-        setFullscreen(true);
-      } else {
-        await document.exitFullscreen();
-        setFullscreen(false);
-      }
+      if (session?.refreshToken) await authApi.logout({ refreshToken: session.refreshToken });
     } catch {
-      notify('Trình duyệt không hỗ trợ toàn màn hình.');
+      // Clear the browser session even if the auth service is offline.
     }
-  };
+    clearSession();
+    setSession(null);
+    setAdminRoute(false);
+    setAuthMode('');
+    window.history.replaceState({}, '', '/');
+  }
 
-  const selectedCategoryLabel = getSpaceArt(activeSpace).label;
+  function openAdmin() {
+    window.history.pushState({}, '', '/admin');
+    setAdminRoute(true);
+  }
 
-  return (
-    <main
-      className="lifeat-shell"
-      style={{ '--scene-image': `url("${getSpacePhoto(activeSpace, 1800)}")` }}
-    >
-      <div className="scene-overlay" />
+  if (!sessionReady) return <div className="session-loading">Đang mở không gian học…</div>;
+  if (adminRoute && session?.user?.role === 'ADMIN') {
+    return <AdminApp user={session.user} onHome={() => { window.history.pushState({}, '', '/'); setAdminRoute(false); }} onLogout={handleLogout} />;
+  }
 
-      <TopBar
-        fullscreen={fullscreen}
-        onOpenInvite={() => openJoinModal()}
-        onSelectTool={selectTool}
-        onToggleFullscreen={toggleFullscreen}
-        onToast={notify}
-      />
+  return <UserApp
+    session={session}
+    onOpenAuth={setAuthMode}
+    onOpenAdmin={openAdmin}
+    onLogout={handleLogout}
+    authDialog={authMode ? <AuthDialog mode={authMode} onModeChange={setAuthMode} onClose={() => setAuthMode('')} onLogin={handleLogin} /> : null}
+  />;
+}
 
-      <ToolRail activeTool={activeTool} onSelectTool={selectTool} />
+function AuthDialog({ mode, onModeChange, onClose, onLogin }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const registering = mode === 'register';
 
-      {activeTool === 'spaces' && (
-        <SpacesPanel
-          activeSpace={activeSpace}
-          categories={categories}
-          favoriteIds={favoriteIds}
-          loading={loading}
-          panelTab={panelTab}
-          search={search}
-          spaces={visibleSpaces}
-          selectedCategory={category}
-          onClose={() => setActiveTool('')}
-          onSelectCategory={setCategory}
-          onSelectSpace={setActiveSpace}
-          onSetPanelTab={setPanelTab}
-          onSearch={setSearch}
-          onToggleFavorite={toggleFavorite}
-          onToast={notify}
-        />
-      )}
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const response = registering
+        ? await authApi.register({ email, password, displayName })
+        : await authApi.login({ email, password });
+      if (!response.success || !response.data?.accessToken) throw new Error(response.message || 'Không đăng nhập được.');
+      onLogin(response.data);
+    } catch (requestError) {
+      const responseMessage = requestError.response?.data?.message;
+      setError(responseMessage || (requestError.request
+        ? 'Không kết nối được auth-service ở cổng 8081. Hãy khởi động auth-service và kiểm tra kết nối MySQL.'
+        : requestError.message || 'Đã có lỗi. Hãy thử lại.'));
+    } finally {
+      setBusy(false);
+    }
+  }
 
-      {activeTool && !['spaces', 'timer'].includes(activeTool) && (
-        <UtilityPanel
-          activeTool={activeTool}
-          rooms={visibleRooms}
-          toolItems={toolItems}
-          onClose={() => setActiveTool('spaces')}
-          onCreateRoom={() => setModal('create')}
-          onJoinRoom={openJoinModal}
-        />
-      )}
-
-      <TimerWidget
-        mode={timer.mode}
-        seconds={timer.seconds}
-        isRunning={timer.isRunning}
-        onReset={timer.reset}
-        onSelectMode={timer.selectMode}
-        onStartOrPause={timer.startOrPause}
-      />
-
-      <div className="scene-status">
-        <span className="scene-live-dot" />
-        {activeSpace?.name ?? 'Choose a space'}
-        <span>·</span>
-        {selectedCategoryLabel ?? 'Focus mode'}
-      </div>
-
-      <button
-        className="chat-fab"
-        onClick={() => setChatOpen((open) => !open)}
-        aria-label="Open chat"
-      >
-        {chatOpen ? '×' : '▢'}
-        <span className="chat-online">{rooms.length || ''}</span>
-      </button>
-
-      {chatOpen && (
-        <ChatPanel
-          rooms={rooms}
-          onClose={() => setChatOpen(false)}
-          onCreateRoom={() => setModal('create')}
-          onJoinRoom={openJoinModal}
-        />
-      )}
-
-      {modal && (
-        <RoomModal
-          modal={modal}
-          busy={busy}
-          inviteCode={inviteCode}
-          roomName={roomName}
-          roomType={roomType}
-          roomSpaceId={roomSpaceId}
-          spaces={spaces}
-          onClose={() => setModal('')}
-          onCreateRoom={createRoom}
-          onJoinRoom={joinRoom}
-          onInviteCodeChange={setInviteCode}
-          onRoomNameChange={setRoomName}
-          onRoomTypeChange={setRoomType}
-          onRoomSpaceChange={setRoomSpaceId}
-        />
-      )}
-
-      <Toast message={notice} />
-    </main>
-  );
+  return <div className="modal-shade" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><section className="room-modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="modal-close" onClick={onClose} aria-label="Đóng">×</button><span className="modal-eyebrow">{registering ? 'BẮT ĐẦU HÀNH TRÌNH' : 'CHÀO MỪNG BẠN TRỞ LẠI'}</span><h2 id="auth-title">{registering ? 'Tạo tài khoản' : 'Đăng nhập'}</h2><p>{registering ? 'Tạo một góc nhỏ dành riêng cho việc học của bạn.' : 'Đăng nhập để tiếp tục phiên học tập.'}</p><form onSubmit={submit}>{registering && <label>Tên hiển thị<input autoComplete="name" required maxLength={100} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Tên của bạn" /></label>}<label>Email<input type="email" autoComplete="email" required maxLength={190} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="ban@email.com" /></label><label>Mật khẩu<input type="password" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 8 : undefined} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={registering ? 'Tối thiểu 8 ký tự' : 'Nhập mật khẩu'} /></label>{error && <div className="auth-error" role="alert">{error}</div>}<button className="modal-submit" disabled={busy}>{busy ? 'Đang xử lý…' : registering ? 'Tạo tài khoản' : 'Đăng nhập'} <span>→</span></button></form><div className="auth-switch">{registering ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'} <button onClick={() => { setError(''); onModeChange(registering ? 'login' : 'register'); }}>{registering ? 'Đăng nhập' : 'Đăng ký'}</button></div></section></div>;
 }

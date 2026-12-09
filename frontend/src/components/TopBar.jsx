@@ -4,6 +4,10 @@ export default function TopBar({
   onSelectTool,
   onToggleFullscreen,
   onToast,
+  session,
+  onOpenAuth,
+  onOpenAdmin,
+  onLogout,
 }) {
   return (
     <header className="lifeat-topbar">
@@ -21,12 +25,19 @@ export default function TopBar({
           1 <span>🔥</span>
         </button>
 
-        <button
-          className="signup-button"
-          onClick={() => onToast('Đăng nhập sẽ sớm được kết nối.')}
-        >
-          🚀 Sign Up
-        </button>
+        {session ? (
+          <>
+            {session.user?.role === 'ADMIN' && (
+              <button className="login-button" onClick={onOpenAdmin}>Bảng quản trị</button>
+            )}
+            <button className="signup-button" onClick={onLogout}>Đăng xuất</button>
+          </>
+        ) : (
+          <>
+            <button className="login-button" onClick={() => onOpenAuth('login')}>Đăng nhập</button>
+            <button className="signup-button" onClick={() => onOpenAuth('register')}>🚀 Đăng ký</button>
+          </>
+        )}
 
         <button
           className="desktop-button"
@@ -68,7 +79,8 @@ export default function TopBar({
 
         <button
           className="profile-button"
-          onClick={() => onToast('Đăng nhập để xem hồ sơ.')}
+          onClick={() => session ? onLogout() : onOpenAuth('login')}
+          aria-label={session ? 'Đăng xuất' : 'Đăng nhập'}
         >
           ♙⌄
         </button>
