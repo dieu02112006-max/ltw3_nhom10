@@ -1,0 +1,32 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: realtime-chat
+          uri: lb://realtime-service
+          predicates:
+            - Path=/api/rooms/*/chat
+        - id: auth
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**,/api/users/**
+        - id: rooms
+          uri: lb://room-service
+          predicates:
+            - Path=/api/spaces/**,/api/rooms/**
+        - id: productivity
+          uri: lb://productivity-service
+          predicates:
+            - Path=/api/tasks/**,/api/notes/**,/api/stats/**
+        - id: realtime
+          uri: lb://realtime-service
+          predicates:
+            - Path=/ws/**
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
