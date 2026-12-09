@@ -1,22 +1,10 @@
-HELP.md
+.env
+node_modules/
+dist/
 target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
-### IntelliJ IDEA ###
-.idea
-*.iws
+.idea/
 *.iml
+<<<<<<< HEAD
 *.ipr
 
 ### NetBeans ###
@@ -34,3 +22,5 @@ build/
 .env
 node_modules/
 dist/
+=======
+>>>>>>> origin/main

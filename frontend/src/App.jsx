@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useEffect, useState } from 'react';
 import AuthPage from './pages/AuthPage.jsx';
 import { authApi } from './api/authApi.js';
@@ -188,4 +189,8 @@ export default function App() {
     setSession(null);
   }
   return session ? <Dashboard user={session} onLogout={logout} /> : <AuthPage onLogin={login} />;
+=======
+export default function App() {
+  return <main className="shell"><div className="eyebrow">VIRTUAL STUDY SPACE</div><h1>Không gian học tập chung</h1><p>Chọn một không gian, vào phòng học cùng bạn bè và giữ nhịp tập trung.</p><div className="cards"><article><span>01</span><h2>Không gian học</h2><p>Danh mục nền, âm thanh và nhạc nền.</p></article><article><span>02</span><h2>Phòng học</h2><p>Tạo phòng riêng hoặc tham gia phòng chung bằng mã.</p></article><article><span>03</span><h2>Tiến độ</h2><p>Việc cần làm, ghi chú và thống kê tập trung.</p></article></div><small>Giao diện khởi tạo · API gateway :8080</small></main>;
+>>>>>>> origin/main
 }
