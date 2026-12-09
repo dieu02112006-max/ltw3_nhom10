@@ -1,6 +1,10 @@
 {
   "info": { "name": "Virtual Study Space", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+<<<<<<< HEAD
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:8081" }, { "key": "token", "value": "" }],
+=======
   "variable": [{ "key": "baseUrl", "value": "http://localhost:8080" }, { "key": "token", "value": "" }],
+>>>>>>> origin/main
   "item": [
     { "name": "Register", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"learner@example.com\",\"password\":\"change-me\",\"displayName\":\"Learner\"}" }, "url": "{{baseUrl}}/api/auth/register" } },
     { "name": "Login", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"learner@example.com\",\"password\":\"change-me\"}" }, "url": "{{baseUrl}}/api/auth/login" } },

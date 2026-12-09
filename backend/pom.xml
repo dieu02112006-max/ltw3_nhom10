@@ -7,11 +7,15 @@
   <packaging>pom</packaging>
   <modules>
     <module>common-lib</module>
+<<<<<<< HEAD
+    <module>auth-service</module>
+=======
     <module>discovery-server</module>
     <module>api-gateway</module>
     <module>auth-service</module>
     <module>room-service</module>
     <module>realtime-service</module>
+>>>>>>> origin/main
     <module>productivity-service</module>
   </modules>
   <properties>
@@ -51,9 +55,17 @@
           <version>3.13.0</version>
           <configuration>
             <release>${java.version}</release>
+<<<<<<< HEAD
+            <parameters>true</parameters>
+=======
+>>>>>>> origin/main
           </configuration>
         </plugin>
       </plugins>
     </pluginManagement>
   </build>
+<<<<<<< HEAD
 </project>
+=======
+</project>
+>>>>>>> origin/main
