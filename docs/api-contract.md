@@ -42,9 +42,14 @@ Base URL: `http://localhost:8080`. REST thành công dùng `{ "success": true, "
 | POST | `/api/auth/login` | Đăng nhập, trả access token |
 | GET/PATCH | `/api/users/me` | Đọc/cập nhật hồ sơ |
 | GET | `/api/spaces` | Danh sách space theo category |
+| GET | `/api/spaces/categories` | Danh sách danh mục không gian học |
+| GET | `/api/spaces/favorites` | Không gian yêu thích của người dùng |
+| POST/DELETE | `/api/spaces/{spaceId}/favorite` | Thêm/xóa không gian yêu thích |
 | POST | `/api/rooms` | Tạo phòng; `type`, `spaceId`, `name`, `maxMembers` |
 | GET | `/api/rooms?type=PUBLIC` | Tìm phòng chung mở |
 | POST | `/api/rooms/join` | Tham gia qua `{code}` |
+
+Các endpoint yêu cầu người dùng đăng nhập lấy `userId` từ header nội bộ `X-User-Id` do gateway gắn sau khi xác thực JWT. Không gửi header này trực tiếp từ client.
 | GET/POST | `/api/tasks` | Liệt kê/tạo task |
 | GET/POST | `/api/notes` | Liệt kê/tạo note |
 | GET | `/api/stats?from=YYYY-MM-DD&to=YYYY-MM-DD` | Tổng hợp focus theo ngày |
