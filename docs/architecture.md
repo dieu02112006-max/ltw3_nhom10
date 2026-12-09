@@ -15,7 +15,7 @@
 ## Luồng dữ liệu
 
 - Frontend gọi REST qua gateway: `/api/auth/**`, `/api/users/**`, `/api/spaces/**`, `/api/rooms/**`, `/api/tasks/**`, `/api/notes/**`, `/api/stats/**`.
-- STOMP/WebSocket đi qua `/ws`; realtime-service kiểm tra phòng với room-service và ghi presence/Pomodoro vào Redis.
+- STOMP/WebSocket đi qua `/ws`; realtime-service xác thực JWT trên handshake/STOMP CONNECT, kiểm tra quyền phòng với endpoint nội bộ của room-service, lưu presence/Pomodoro trong Redis và lưu lịch sử chat trong `realtime_db`.
 - Khi pha tập trung kết thúc, realtime-service phát `FocusSessionCompletedEvent` qua RabbitMQ; productivity-service lưu phiên và cộng thống kê ngày.
 - Các service đăng ký Eureka. Mỗi service sở hữu database riêng; không truy vấn chéo database.
 

@@ -2,7 +2,7 @@
 
 Starter project for a virtual study room platform, organized into auth, room, realtime, productivity, gateway, and discovery services.
 
-The supplied requirements describe account registration and profile management, spaces and rooms, shared presence/chat/Pomodoro, tasks/notes/focus statistics, Eureka discovery, JWT gateway authentication, Redis, and RabbitMQ. The directory structure and service bootstraps are in place. Domain features are scaffolded and the API contract is documented for incremental implementation.
+The supplied requirements describe account registration and profile management, spaces and rooms, shared presence/chat/Pomodoro, tasks/notes/focus statistics, Eureka discovery, JWT gateway authentication, Redis, and RabbitMQ. The realtime service implements JWT-protected STOMP, room-access checks, room presence, persisted chat history, shared Pomodoro state and focus events; its destinations and the room-service access-check contract are documented in `docs/api-contract.md`.
 
 ## Layout
 
