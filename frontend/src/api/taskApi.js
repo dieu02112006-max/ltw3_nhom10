@@ -6,4 +6,3 @@ export const taskApi = {
   update: async (id, data) => (await productivityClient.patch(`/tasks/${id}`, data)).data,
   remove: async (id) => (await productivityClient.delete(`/tasks/${id}`)).data,
 };
-

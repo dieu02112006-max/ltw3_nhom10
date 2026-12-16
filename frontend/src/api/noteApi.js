@@ -6,4 +6,3 @@ export const noteApi = {
   update: async (id, data) => (await productivityClient.patch(`/notes/${id}`, data)).data,
   remove: async (id) => (await productivityClient.delete(`/notes/${id}`)).data,
 };
-

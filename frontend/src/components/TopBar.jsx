@@ -3,26 +3,18 @@ export default function TopBar({
   onOpenInvite,
   onSelectTool,
   onToggleFullscreen,
-  onToast,
   session,
   onOpenAuth,
   onOpenAdmin,
   onLogout,
+  focusMode,
+  onToggleFocusMode,
 }) {
   return (
     <header className="lifeat-topbar">
       <div className="top-left">
-        <button
-          className="focus-select"
-          onClick={() => onSelectTool('spaces')}
-        >
-          <span className="headphone">◖</span>
-          Focus
-          <span className="chevron">⌄</span>
-        </button>
-
-        <button className="streak-chip" title="Study streak">
-          1 <span>🔥</span>
+        <button className="focus-select" onClick={onToggleFocusMode} aria-pressed={focusMode}>
+          <span className="headphone">◖</span>{focusMode ? 'Đang tập trung' : 'Tập trung'}
         </button>
 
         {session ? (
@@ -39,24 +31,9 @@ export default function TopBar({
           </>
         )}
 
-        <button
-          className="desktop-button"
-          onClick={() => onToast('Study Cove web app')}
-        >
-          <span>⇩</span>
-          Desktop App
-        </button>
       </div>
 
       <div className="top-right">
-        <button
-          className="top-icon video-icon"
-          title="Video room"
-          onClick={onOpenInvite}
-        >
-          ▣
-        </button>
-
         <button className="invite-button" onClick={onOpenInvite}>
           Invite
         </button>

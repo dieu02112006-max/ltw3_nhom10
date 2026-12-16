@@ -6,4 +6,3 @@ export const authApi = {
   refresh: async (data) => (await authClient.post('/auth/refresh', data)).data,
   logout: async (data) => (await authClient.post('/auth/logout', data)).data,
 };
-

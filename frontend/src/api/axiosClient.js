@@ -6,4 +6,3 @@ export const axiosClient = axios.create({
 });
 
 installSessionInterceptors(axiosClient);
-
