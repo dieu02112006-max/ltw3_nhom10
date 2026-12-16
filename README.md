@@ -4,13 +4,32 @@
 
 ## Chạy nhanh
 
-1. Cài Java 21, Node.js và MySQL. Tạo database `ltw3_nhom10`; cấu hình `DB_URL`, `DB_USER`, `DB_PASSWORD` trong môi trường chạy backend (mẫu ở `.env.example`).
-2. Trong các terminal riêng, khởi động `discovery-server`, `auth-service`, `room-service` và `api-gateway` bằng Maven Wrapper. Ví dụ trên Windows: `.\mvnw.cmd -pl backend/auth-service -am spring-boot:run`. Đăng nhập/đăng ký gọi auth-service ở cổng 8081; gateway ở cổng 8080 dùng cho không gian và phòng học.
-3. Trong thư mục `frontend/`, chạy `npm install` rồi `npm run dev`.
+1. Cài Java 21, Node.js và MySQL. Import [backend/database/full-project.sql](backend/database/full-project.sql) bằng MySQL Workbench hoặc dòng lệnh để tạo database và bảng; file không chèn dữ liệu giả. Cấu hình `DB_URL`, `DB_USER`, `DB_PASSWORD` trong môi trường chạy backend (mẫu ở `.env.example`).
+2. Mở một terminal riêng cho từng dịch vụ backend và chạy từ thư mục gốc dự án:
+
+   ```powershell
+   .\mvnw.cmd -f backend\discovery-server\pom.xml spring-boot:run
+   .\mvnw.cmd -f backend\auth-service\pom.xml spring-boot:run
+   .\mvnw.cmd -f backend\room-service\pom.xml spring-boot:run
+   .\mvnw.cmd -f backend\productivity-service\pom.xml spring-boot:run
+   .\mvnw.cmd -f backend\api-gateway\pom.xml spring-boot:run
+   ```
+
+   Giữ các terminal mở. Frontend gọi auth-service để đăng nhập/đăng ký và API Gateway cho không gian, phòng, công việc, ghi chú và thống kê. Dữ liệu chỉ xuất hiện sau khi người dùng đăng ký hoặc tạo nội dung; các danh mục chưa có dữ liệu sẽ hiển thị trống.
+3. Trong terminal khác, chạy frontend:
+
+   ```powershell
+   cd frontend
+   npm.cmd install
+   npm.cmd run dev
+   ```
+
 4. Mở `http://localhost:5173`. Chỉ tài khoản có role `ADMIN` mới vào được `http://localhost:5173/admin`.
 
-Để chạy MySQL bằng Docker, dùng `docker compose --profile container-db up -d mysql`. Cấu hình này ánh xạ MySQL sang cổng máy 3307; cập nhật `DB_URL` tương ứng nếu dùng Docker.
+Để chạy MySQL bằng Docker, dùng `docker compose --profile container-db up -d mysql`. Trên volume MySQL mới, Docker tự chạy `full-project.sql`; file init không chạy lại trên volume đã tồn tại, nên hãy import thủ công trong Workbench nếu database cũ chưa có schema. Cấu hình này ánh xạ MySQL sang cổng máy 3307; cập nhật `DB_URL` tương ứng và đặt `DB_PASSWORD=root` trong môi trường backend nếu dùng Docker.
 
 ## Cấp quyền quản trị
 
 Đăng ký tài khoản người dùng trước, sau đó cấp role bằng lệnh SQL trong database `ltw3_nhom10`: `UPDATE users SET role='ADMIN' WHERE email='email-cua-ban';`. Đăng xuất rồi đăng nhập lại để nhận role mới. Tài khoản thường vẫn dùng trang học tập, còn trang quản trị yêu cầu role `ADMIN` được auth-service xác nhận.
+
+Trang quản trị hiển thị danh sách tài khoản, phòng và thư viện mà các API tải được; các bảng trống là bình thường trước khi có người dùng tạo dữ liệu.

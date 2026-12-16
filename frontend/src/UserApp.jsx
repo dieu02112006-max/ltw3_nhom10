@@ -7,7 +7,7 @@ import Toast from './components/Toast';
 import ToolRail from './components/ToolRail';
 import TopBar from './components/TopBar';
 import UtilityPanel from './components/UtilityPanel';
-import { getSpaceArt, getSpacePhoto, navGroups } from './constants/studySpaces';
+import { getApiData, getSpaceArt, getSpacePhoto } from './constants/studySpaces';
 import { usePomodoroTimer } from './hooks/usePomodoroTimer';
 import { useStudyData, useToolItems } from './hooks/useStudyData';
 import { roomApi } from './api/roomApi';
@@ -21,9 +21,13 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
   const [modal, setModal] = useState('');
   const [notice, setNotice] = useState('');
   const [fullscreen, setFullscreen] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [sceneMotion, setSceneMotion] = useState(true);
   const [roomName, setRoomName] = useState('');
   const [roomType, setRoomType] = useState('PUBLIC');
   const [roomSpaceId, setRoomSpaceId] = useState('');
+  const [maxMembers, setMaxMembers] = useState(8);
+  const [createdRoom, setCreatedRoom] = useState(null);
   const [inviteCode, setInviteCode] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -50,12 +54,18 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
     if (session) loadData();
   }, [loadData, session]);
 
-  const toolItems = useToolItems(activeTool);
+  useEffect(() => {
+    const onKeyDown = (event) => { if (event.key === 'Escape') setFocusMode(false); };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const toolItems = useToolItems(activeTool, Boolean(session));
   const handleTimerComplete = useCallback(
     () => notify('Phiên tập trung hoàn tất. Nghỉ một chút nhé!'),
     [notify],
   );
-  const timer = usePomodoroTimer(handleTimerComplete);
+  const timer = usePomodoroTimer(handleTimerComplete, Boolean(session));
 
   const visibleSpaces = useMemo(() => {
     const source = panelTab === 'Favorites' ? favorites : spaces;
@@ -82,22 +92,23 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
   const selectTool = (tool) => {
     setActiveTool(tool);
 
-    if (tool === 'rooms') setModal('join');
+    if (tool === 'rooms') openJoinModal();
 
     if (tool === 'timer') {
       document.querySelector('.timer-widget')?.classList.add('widget-pulse');
     }
 
-    const upcomingTools = ['sounds', 'calendar', 'media', 'more'];
-    if (upcomingTools.includes(tool)) {
-      const label = navGroups.flat().find((item) => item.id === tool)?.label ?? 'Tool';
-      notify(`${label} sẽ được kết nối trong phiên bản tiếp theo.`);
-    }
   };
 
   const openJoinModal = (room) => {
+    setCreatedRoom(null);
     setInviteCode(room?.inviteCode ?? '');
     setModal('join');
+  };
+
+  const openCreateModal = () => {
+    setCreatedRoom(null);
+    setModal('create');
   };
 
   const createRoom = async (event) => {
@@ -110,17 +121,17 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
     setBusy(true);
 
     try {
-      await roomApi.create({
+      const response = await roomApi.create({
         name: roomName,
         type: roomType,
         spaceId: roomSpaceId ? Number(roomSpaceId) : activeSpace?.id ?? null,
-        maxMembers: 8,
+        maxMembers: Number(maxMembers),
       });
 
-      setModal('');
+      setCreatedRoom(getApiData(response));
       setRoomName('');
       await loadData();
-      notify('Study room created.');
+      notify('Đã tạo phòng học. Hãy sao chép mã mời để chia sẻ.');
     } catch (error) {
       const message = error.response?.status === 401
         ? 'Đăng nhập để tạo phòng học.'
@@ -182,17 +193,21 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
 
   return (
     <main
-      className="lifeat-shell"
+      className={`lifeat-shell scene-category-${activeSpace?.category ?? 'default'} ${focusMode ? 'focus-mode' : ''} ${sceneMotion ? 'scene-motion-enabled' : ''}`}
       style={{ '--scene-image': `url("${getSpacePhoto(activeSpace, 1800)}")` }}
     >
+      <div className="scene-visual" key={activeSpace?.id ?? 'default'} aria-hidden="true">
+        {sceneMotion && activeSpace?.videoUrl && <video autoPlay muted loop playsInline poster={getSpacePhoto(activeSpace, 1800)} src={activeSpace.videoUrl} />}
+      </div>
       <div className="scene-overlay" />
 
       <TopBar
         fullscreen={fullscreen}
+        focusMode={focusMode}
+        onToggleFocusMode={() => setFocusMode((value) => !value)}
         onOpenInvite={() => openJoinModal()}
         onSelectTool={selectTool}
         onToggleFullscreen={toggleFullscreen}
-        onToast={notify}
         session={session}
         onOpenAuth={onOpenAuth}
         onOpenAdmin={onOpenAdmin}
@@ -214,21 +229,26 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
           onClose={() => setActiveTool('')}
           onSelectCategory={setCategory}
           onSelectSpace={setActiveSpace}
-          onSetPanelTab={setPanelTab}
+          onSetPanelTab={(tab) => { setPanelTab(tab); if (tab === 'Videos') setSceneMotion(true); if (tab === 'Images') setSceneMotion(false); }}
           onSearch={setSearch}
           onToggleFavorite={handleFavorite}
           onToast={notify}
         />
       )}
 
-      {activeTool && !['spaces', 'timer'].includes(activeTool) && (
+      {activeTool && activeTool !== 'spaces' && (
         <UtilityPanel
           activeTool={activeTool}
           rooms={visibleRooms}
           toolItems={toolItems}
+          session={session}
+          onOpenAuth={onOpenAuth}
           onClose={() => setActiveTool('spaces')}
-          onCreateRoom={() => setModal('create')}
+          onCreateRoom={openCreateModal}
           onJoinRoom={openJoinModal}
+          onSelectTool={selectTool}
+          onToggleFullscreen={toggleFullscreen}
+          fullscreen={fullscreen}
         />
       )}
 
@@ -239,6 +259,9 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
         onReset={timer.reset}
         onSelectMode={timer.selectMode}
         onStartOrPause={timer.startOrPause}
+        lengths={timer.lengths}
+        onSaveSettings={timer.saveSettings}
+        authenticated={Boolean(session)}
       />
 
       <div className="scene-status">
@@ -261,7 +284,7 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
         <ChatPanel
           rooms={rooms}
           onClose={() => setChatOpen(false)}
-          onCreateRoom={() => setModal('create')}
+          onCreateRoom={openCreateModal}
           onJoinRoom={openJoinModal}
         />
       )}
@@ -274,6 +297,8 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
           roomName={roomName}
           roomType={roomType}
           roomSpaceId={roomSpaceId}
+          maxMembers={maxMembers}
+          createdRoom={createdRoom}
           spaces={spaces}
           onClose={() => setModal('')}
           onCreateRoom={createRoom}
@@ -282,6 +307,7 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
           onRoomNameChange={setRoomName}
           onRoomTypeChange={setRoomType}
           onRoomSpaceChange={setRoomSpaceId}
+          onMaxMembersChange={(value) => setMaxMembers(Number(value))}
         />
       )}
 

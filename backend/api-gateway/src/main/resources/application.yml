@@ -25,11 +25,11 @@ spring:
         - id: rooms
           uri: lb://room-service
           predicates:
-            - Path=/api/spaces/**,/api/rooms/**
+            - Path=/api/spaces/**,/api/rooms/**,/api/music/**
         - id: productivity
           uri: lb://productivity-service
           predicates:
-            - Path=/api/tasks/**,/api/notes/**,/api/stats/**
+            - Path=/api/tasks/**,/api/notes/**,/api/stats/**,/api/pomodoro/**
         - id: realtime
           uri: lb://realtime-service
           predicates:

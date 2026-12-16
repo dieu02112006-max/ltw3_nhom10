@@ -8,8 +8,7 @@ services:
     ports: ["3307:3306"]
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./backend/database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
-      - ./backend/database/realtime-chat-seed.sql:/docker-entrypoint-initdb.d/02-realtime-chat-seed.sql:ro
+      - ./backend/database/full-project.sql:/docker-entrypoint-initdb.d/01-full-project.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s

@@ -57,22 +57,25 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onPopState = () => setAdminRoute(window.location.pathname === '/admin');
+    const onPopState = () => {
+      const nextAdminRoute = window.location.pathname === '/admin';
+      setAdminRoute(nextAdminRoute);
+      if (!nextAdminRoute) setAuthMode('');
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   useEffect(() => {
-    if (!sessionReady || !adminRoute || session?.user?.role === 'ADMIN') return;
-    window.history.replaceState({}, '', '/');
-    setAdminRoute(false);
-  }, [adminRoute, session, sessionReady]);
-
-  useEffect(() => {
     const onSessionExpired = () => {
       setSession(null);
-      setAdminRoute(false);
-      window.history.replaceState({}, '', '/');
+      if (window.location.pathname === '/admin') {
+        setAdminRoute(true);
+        setAuthMode('login');
+      } else {
+        setAdminRoute(false);
+        window.history.replaceState({}, '', '/');
+      }
     };
     window.addEventListener('vs-session-expired', onSessionExpired);
     return () => window.removeEventListener('vs-session-expired', onSessionExpired);
@@ -103,21 +106,36 @@ export default function App() {
     setAdminRoute(true);
   }
 
+  function goHome() {
+    window.history.pushState({}, '', '/');
+    setAdminRoute(false);
+    setAuthMode('');
+  }
+
   if (!sessionReady) return <div className="session-loading">Đang mở không gian học…</div>;
   if (adminRoute && session?.user?.role === 'ADMIN') {
-    return <AdminApp user={session.user} onHome={() => { window.history.pushState({}, '', '/'); setAdminRoute(false); }} onLogout={handleLogout} />;
+    return <AdminApp user={session.user} onHome={goHome} onLogout={handleLogout} />;
   }
+
+  const effectiveAuthMode = adminRoute && !session ? (authMode || 'login') : authMode;
+  const adminAccessDialog = adminRoute && session
+    ? <AdminAccessDialog onHome={goHome} onLogout={handleLogout} />
+    : null;
 
   return <UserApp
     session={session}
     onOpenAuth={setAuthMode}
     onOpenAdmin={openAdmin}
     onLogout={handleLogout}
-    authDialog={authMode ? <AuthDialog mode={authMode} onModeChange={setAuthMode} onClose={() => setAuthMode('')} onLogin={handleLogin} /> : null}
+    authDialog={adminAccessDialog || (effectiveAuthMode ? <AuthDialog mode={effectiveAuthMode} adminLogin={adminRoute} onModeChange={setAuthMode} onClose={goHome} onLogin={handleLogin} /> : null)}
   />;
 }
 
-function AuthDialog({ mode, onModeChange, onClose, onLogin }) {
+function AdminAccessDialog({ onHome, onLogout }) {
+  return <div className="modal-shade"><section className="room-modal auth-modal" role="alertdialog" aria-modal="true" aria-labelledby="admin-access-title"><span className="modal-eyebrow">TRANG QUẢN TRỊ</span><h2 id="admin-access-title">Tài khoản chưa có quyền ADMIN</h2><p>Bạn đã đăng nhập, nhưng tài khoản hiện tại chưa được cấp quyền quản trị. Hãy dùng tài khoản ADMIN hoặc quay lại không gian học.</p><button className="modal-submit" onClick={onHome}>Về trang học tập <span>→</span></button><div className="auth-switch"><button onClick={onLogout}>Đăng xuất</button></div></section></div>;
+}
+
+function AuthDialog({ mode, adminLogin = false, onModeChange, onClose, onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -145,5 +163,5 @@ function AuthDialog({ mode, onModeChange, onClose, onLogin }) {
     }
   }
 
-  return <div className="modal-shade" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><section className="room-modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="modal-close" onClick={onClose} aria-label="Đóng">×</button><span className="modal-eyebrow">{registering ? 'BẮT ĐẦU HÀNH TRÌNH' : 'CHÀO MỪNG BẠN TRỞ LẠI'}</span><h2 id="auth-title">{registering ? 'Tạo tài khoản' : 'Đăng nhập'}</h2><p>{registering ? 'Tạo một góc nhỏ dành riêng cho việc học của bạn.' : 'Đăng nhập để tiếp tục phiên học tập.'}</p><form onSubmit={submit}>{registering && <label>Tên hiển thị<input autoComplete="name" required maxLength={100} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Tên của bạn" /></label>}<label>Email<input type="email" autoComplete="email" required maxLength={190} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="ban@email.com" /></label><label>Mật khẩu<input type="password" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 8 : undefined} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={registering ? 'Tối thiểu 8 ký tự' : 'Nhập mật khẩu'} /></label>{error && <div className="auth-error" role="alert">{error}</div>}<button className="modal-submit" disabled={busy}>{busy ? 'Đang xử lý…' : registering ? 'Tạo tài khoản' : 'Đăng nhập'} <span>→</span></button></form><div className="auth-switch">{registering ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'} <button onClick={() => { setError(''); onModeChange(registering ? 'login' : 'register'); }}>{registering ? 'Đăng nhập' : 'Đăng ký'}</button></div></section></div>;
+  return <div className="modal-shade" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}><section className="room-modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="modal-close" onClick={onClose} aria-label="Đóng">×</button><span className="modal-eyebrow">{registering ? 'BẮT ĐẦU HÀNH TRÌNH' : adminLogin ? 'TRANG QUẢN TRỊ' : 'CHÀO MỪNG BẠN TRỞ LẠI'}</span><h2 id="auth-title">{registering ? 'Tạo tài khoản' : adminLogin ? 'Đăng nhập quản trị' : 'Đăng nhập'}</h2><p>{registering ? 'Tạo một góc nhỏ dành riêng cho việc học của bạn.' : adminLogin ? 'Đăng nhập bằng tài khoản có quyền ADMIN để tiếp tục.' : 'Đăng nhập để tiếp tục phiên học tập.'}</p><form onSubmit={submit}>{registering && <label>Tên hiển thị<input autoComplete="name" required maxLength={100} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="Tên của bạn" /></label>}<label>Email<input type="email" autoComplete="email" required maxLength={190} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="ban@email.com" /></label><label>Mật khẩu<input type="password" autoComplete={registering ? 'new-password' : 'current-password'} required minLength={registering ? 8 : undefined} value={password} onChange={(event) => setPassword(event.target.value)} placeholder={registering ? 'Tối thiểu 8 ký tự' : 'Nhập mật khẩu'} /></label>{error && <div className="auth-error" role="alert">{error}</div>}<button className="modal-submit" disabled={busy}>{busy ? 'Đang xử lý…' : registering ? 'Tạo tài khoản' : 'Đăng nhập'} <span>→</span></button></form><div className="auth-switch">{registering ? 'Đã có tài khoản?' : 'Chưa có tài khoản?'} <button onClick={() => { setError(''); onModeChange(registering ? 'login' : 'register'); }}>{registering ? 'Đăng nhập' : 'Đăng ký'}</button></div></section></div>;
 }
