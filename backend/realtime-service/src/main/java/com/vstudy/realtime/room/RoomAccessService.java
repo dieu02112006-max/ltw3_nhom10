@@ -1,5 +1,6 @@
 package com.vstudy.realtime.room;
 
+import com.vstudy.common.dto.RoomAccessResponse;
 import feign.FeignException;
 import org.springframework.stereotype.Service;
 

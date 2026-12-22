@@ -3,8 +3,18 @@ server:
 spring:
   application:
     name: api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   cloud:
     gateway:
+      default-filters:
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: ${GATEWAY_RATE_LIMIT_REPLENISH:10}
+            redis-rate-limiter.burstCapacity: ${GATEWAY_RATE_LIMIT_BURST:20}
+            key-resolver: "#{@gatewayKeyResolver}"
       globalcors:
         add-to-simple-url-handler-mapping: true
         cors-configurations:
@@ -31,13 +41,13 @@ spring:
           predicates:
             - Path=/api/tasks/**,/api/notes/**,/api/stats/**,/api/pomodoro/**
         - id: realtime
-          uri: lb://realtime-service
+          uri: lb:ws://realtime-service
           predicates:
-            - Path=/ws/**
+            - Path=/ws,/ws/**
 eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
 app:
   jwt:
-    secret: ${JWT_SECRET:development-only-secret-key-change-this-32-bytes-minimum}
+    secret: ${JWT_SECRET:replace-with-a-long-random-secret-at-least-32-characters}
