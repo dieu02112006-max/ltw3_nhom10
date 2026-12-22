@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 let refreshPromise;
-const authUrl = `${import.meta.env.VITE_API_URL ?? 'http://localhost:8081/api'}/auth/refresh`;
+const authUrl = `${import.meta.env.VITE_AUTH_API_URL ?? 'http://localhost:8081/api'}/auth/refresh`;
 
 async function refreshAccessToken() {
   if (!refreshPromise) {

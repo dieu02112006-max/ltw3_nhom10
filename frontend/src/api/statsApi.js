@@ -1,7 +1,5 @@
-import { productivityClient } from './productivityClient';
-export const statsApi = { summary: async (params) => (await productivityClient.get('/stats', { params })).data };
+import { productivityClient } from './productivityClient.js';
 
 export const statsApi = {
-  summary: (params) => axiosClient.get('/stats', { params }),
+  summary: async (params) => (await productivityClient.get('/stats', { params })).data,
 };
-

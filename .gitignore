@@ -4,23 +4,12 @@ dist/
 target/
 .idea/
 *.iml
-<<<<<<< HEAD
 *.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
+.vscode/
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
-
-### VS Code ###
-.vscode/
-.env
-node_modules/
-dist/
-=======
->>>>>>> origin/main

@@ -5,4 +5,5 @@ import java.util.List;
 public interface SpaceRepository extends JpaRepository<Space, Long> {
     List<Space> findAllByOrderByCategoryAscNameAsc();
     List<Space> findByCategoryIgnoreCaseOrderByNameAsc(String category);
+    boolean existsByName(String name);
 }

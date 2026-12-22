@@ -1,0 +1,110 @@
+import { useEffect, useMemo, useState } from 'react';
+import { taskApi } from '../api/taskApi';
+import { getApiData } from '../constants/studySpaces';
+
+function formatDate(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export default function CalendarPanel({ session, onOpenAuth }) {
+  const today = useMemo(() => new Date(), []);
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [selectedDate, setSelectedDate] = useState(formatDate(today));
+  const [tasks, setTasks] = useState([]);
+  const [newEvent, setNewEvent] = useState('');
+  const [newTime, setNewTime] = useState('12:00');
+  const [loading, setLoading] = useState(Boolean(session));
+  const [error, setError] = useState('');
+  const weekDays = useMemo(() => Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() + weekOffset * 7 + index);
+    return date;
+  }), [today, weekOffset]);
+
+  async function loadTasks() {
+    if (!session) { setTasks([]); setLoading(false); return; }
+    setLoading(true);
+    try {
+      const response = await taskApi.list();
+      setTasks(getApiData(response));
+      setError('');
+    } catch {
+      setError('Không tải được lịch công việc. Kiểm tra productivity-service.');
+    } finally { setLoading(false); }
+  }
+
+  useEffect(() => { loadTasks(); }, [session]);
+
+  const dayEvents = tasks.filter((task) => task.dueDate?.slice(0, 10) === selectedDate).sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''));
+
+  async function addEvent(event) {
+    event.preventDefault();
+    const title = newEvent.trim();
+    if (!title) return;
+    if (!session) { onOpenAuth('login'); return; }
+    try {
+      await taskApi.create({ title, dueDate: `${selectedDate}T${newTime}:00` });
+      setNewEvent('');
+      await loadTasks();
+    } catch { setError('Không thêm được công việc vào lịch.'); }
+  }
+
+  async function toggleTask(task) {
+    try {
+      await taskApi.update(task.id, { title: task.title, description: task.description, dueDate: task.dueDate, status: task.status === 'DONE' ? 'TODO' : 'DONE' });
+      await loadTasks();
+    } catch { setError('Không cập nhật được trạng thái công việc.'); }
+  }
+
+  async function deleteTask(task) {
+    try { await taskApi.remove(task.id); await loadTasks(); }
+    catch { setError('Không xóa được công việc.'); }
+  }
+
+  function shiftWeek(offset) {
+    const nextDate = new Date(today);
+    nextDate.setDate(today.getDate() + (weekOffset + offset) * 7);
+    setWeekOffset((value) => value + offset);
+    setSelectedDate(formatDate(nextDate));
+  }
+
+  return (
+    <div className="calendar-panel-content">
+      <div className="calendar-month-row">
+        <div><strong>{new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' }).format(weekDays[0])}</strong><span>Lịch công việc từ tài khoản của bạn</span></div>
+        <div className="calendar-nav"><button onClick={() => shiftWeek(-1)} aria-label="Tuần trước">‹</button><button onClick={() => { setWeekOffset(0); setSelectedDate(formatDate(today)); }}>Hôm nay</button><button onClick={() => shiftWeek(1)} aria-label="Tuần sau">›</button></div>
+      </div>
+
+      <div className="calendar-week-strip">
+        {weekDays.map((date) => {
+          const dateKey = formatDate(date);
+          const hasEvents = tasks.some((task) => task.dueDate?.slice(0, 10) === dateKey);
+          return <button key={dateKey} className={`calendar-day ${selectedDate === dateKey ? 'calendar-day-active' : ''}`} onClick={() => setSelectedDate(dateKey)}>
+            <span>{new Intl.DateTimeFormat('vi-VN', { weekday: 'short' }).format(date)}</span><strong>{date.getDate()}</strong>{hasEvents && <i />}
+          </button>;
+        })}
+      </div>
+
+      <div className="calendar-agenda-heading"><strong>{selectedDate === formatDate(today) ? 'Hôm nay' : new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${selectedDate}T12:00:00`))}</strong><span>{dayEvents.length} việc</span></div>
+      {error && <div className="calendar-empty" role="alert">{error}</div>}
+      <div className="calendar-event-list">
+        {loading && <div className="calendar-empty">Đang tải lịch…</div>}
+        {dayEvents.map((task) => <div className={`calendar-event ${task.status === 'DONE' ? 'calendar-event-done' : ''}`} key={task.id}>
+          <span className="calendar-event-mark blue" />
+          <time>{task.dueDate?.slice(11, 16) || '—'}</time>
+          <button onClick={() => toggleTask(task)} aria-label={task.status === 'DONE' ? 'Đánh dấu chưa xong' : 'Đánh dấu hoàn tất'}>{task.status === 'DONE' ? '✓' : ''}</button>
+          <strong>{task.title}</strong>
+          <button className="calendar-delete" onClick={() => deleteTask(task)} aria-label="Xóa công việc">×</button>
+        </div>)}
+        {!loading && dayEvents.length === 0 && <div className="calendar-empty">Ngày này chưa có công việc được lên lịch.</div>}
+      </div>
+
+      <form className="calendar-add-form" onSubmit={addEvent}><input value={newEvent} onChange={(event) => setNewEvent(event.target.value)} placeholder="Tên công việc…" aria-label="Tên công việc" /><input type="time" value={newTime} onChange={(event) => setNewTime(event.target.value)} aria-label="Giờ bắt đầu" /><button type="submit" disabled={!newEvent.trim()}>＋</button></form>
+      {!session && <p className="calendar-note">Đăng nhập để lưu lịch công việc vào tài khoản.</p>}
+      {session && <p className="calendar-note">Công việc trên lịch đồng bộ với Tasks và được lưu trong MySQL.</p>}
+    </div>
+  );
+}

@@ -15,6 +15,8 @@ public class Space {
     private String description;
     @Column(length = 500)
     private String imageUrl;
+    @Column(name = "video_url", length = 500)
+    private String videoUrl;
 
     protected Space() {}
     public Space(String name, String category, String description, String imageUrl) {
@@ -25,4 +27,5 @@ public class Space {
     public String getCategory() { return category; }
     public String getDescription() { return description; }
     public String getImageUrl() { return imageUrl; }
+    public String getVideoUrl() { return videoUrl; }
 }
