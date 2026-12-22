@@ -2,11 +2,31 @@
 
 Ung dung khong gian hoc tap gom frontend React/Vite va cac dich vu Spring Boot trong `backend/`: gateway, auth, room, realtime, productivity, discovery va common-lib.
 
-## Chay nhanh
+## Chạy toàn bộ bằng Docker
 
-1. Cai Java 21, Node.js va MySQL. Import `backend/database/full-project.sql` de tao database va schema `ltw3_nhom10`.
-2. Cau hinh `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` va cac bien Redis/RabbitMQ neu can.
-3. Khoi dong discovery, auth, room, realtime, productivity, gateway va frontend.
+Mở Docker Desktop và bảo đảm Docker Engine đã chạy. Nếu chưa có `.env`, sao chép `.env.example` thành `.env`.
+
+Tại thư mục gốc, chạy
+
+```powershell
+docker compose up --build -d
+```
+
+Mở http://localhost:3000. Xem trạng thái và nhật ký bằng
+
+```powershell
+docker compose ps
+docker compose logs -f
+```
+
+Dừng các container bằng `docker compose down`. MySQL giữ dữ liệu trong volume khi dừng.
+
+Compose khởi động frontend, các service Spring Boot, MySQL, Redis và RabbitMQ. Lần đầu cần tải image và thư viện Maven nên có thể mất vài phút.
+
+## Chạy trực tiếp trên máy
+
+1. Cài Java 21, Node.js và MySQL. Import [backend/database/full-project.sql](backend/database/full-project.sql) bằng MySQL Workbench hoặc dòng lệnh để tạo database và bảng; file không chèn dữ liệu giả. Sao chép `.env.example` thành `.env`; các Spring service sẽ tự đọc thông tin kết nối từ file đó.
+2. Mở một terminal riêng cho từng dịch vụ backend và chạy từ thư mục gốc dự án:
 
 ## Docker MySQL
 
@@ -16,7 +36,11 @@ Chay `docker compose --profile container-db up -d mysql` de su dung MySQL tren c
 
 Tu thu muc goc chay `.\mvnw.cmd package` tren Windows.
 
-## Ports
+Để chạy riêng MySQL bằng Docker, dùng `docker compose up -d mysql`. Trên volume MySQL mới, Docker tự chạy `full-project.sql`; file init không chạy lại trên volume đã tồn tại. MySQL ánh xạ sang cổng máy 3307; đổi `DB_URL` trong `.env` sang cổng 3307 nếu backend chạy trực tiếp trên máy.
+
+## Đổi mật khẩu kết nối database
+
+Đổi `DB_PASSWORD` trong file `.env` ở thư mục gốc. Cả Spring services và Docker Compose đều dùng giá trị này; sau khi sửa, khởi động lại các service. Với MySQL đã có sẵn, hãy đổi mật khẩu tài khoản MySQL cho khớp với giá trị mới trong `.env`.
 
 | Component | Port |
 | --- | ---: |
