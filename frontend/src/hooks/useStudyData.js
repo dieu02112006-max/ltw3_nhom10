@@ -90,22 +90,28 @@ export function useStudyData(notify) {
   };
 }
 
-export function useToolItems(activeTool) {
-  const [items, setItems] = useState([]);
+export function useToolItems(activeTool, authenticated = false) {
+  const [result, setResult] = useState({ items: [], loading: false, error: '' });
+
+  const refresh = useCallback(async () => {
+    const api = authenticated ? (activeTool === 'tasks' ? taskApi : activeTool === 'notes' ? noteApi : null) : null;
+    if (!api) return;
+    setResult((current) => ({ ...current, loading: true, error: '' }));
+    try {
+      const response = await api.list();
+      setResult({ items: getApiData(response), loading: false, error: '' });
+    } catch (error) {
+      setResult({ items: [], loading: false, error: error.response?.status === 401 ? 'Đăng nhập để lưu và xem dữ liệu của bạn.' : 'Không kết nối được productivity-service.' });
+    }
+  }, [activeTool, authenticated]);
 
   useEffect(() => {
-    const api = activeTool === 'tasks'
-      ? taskApi
-      : activeTool === 'notes'
-        ? noteApi
-        : null;
+    if (activeTool !== 'tasks' && activeTool !== 'notes') {
+      setResult({ items: [], loading: false, error: '' });
+      return;
+    }
+    refresh();
+  }, [activeTool, refresh]);
 
-    if (!api) return;
-
-    api.list()
-      .then((response) => setItems(getApiData(response)))
-      .catch(() => setItems([]));
-  }, [activeTool]);
-
-  return items;
+  return { ...result, refresh };
 }

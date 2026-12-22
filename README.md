@@ -1,26 +1,20 @@
 # Virtual Study Space
 
-Starter project for a virtual study room platform, organized into auth, room, realtime, productivity, gateway, and discovery services.
+Ung dung khong gian hoc tap gom frontend React/Vite va cac dich vu Spring Boot trong `backend/`: gateway, auth, room, realtime, productivity, discovery va common-lib.
 
-The supplied requirements describe account registration and profile management, spaces and rooms, shared presence/chat/Pomodoro, tasks/notes/focus statistics, Eureka discovery, JWT gateway authentication, Redis, and RabbitMQ. The realtime service implements JWT-protected STOMP, room-access checks, room presence, persisted chat history, shared Pomodoro state and focus events; its destinations and the room-service access-check contract are documented in `docs/api-contract.md`.
+## Chay nhanh
 
-## Layout
+1. Cai Java 21, Node.js va MySQL. Import `backend/database/full-project.sql` de tao database va schema `ltw3_nhom10`.
+2. Cau hinh `DB_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET` va cac bien Redis/RabbitMQ neu can.
+3. Khoi dong discovery, auth, room, realtime, productivity, gateway va frontend.
 
-- `backend/`: Java 21 Maven multi-module project.
-- `frontend/`: React + Vite UI scaffold.
-- `docs/architecture.md`: service ownership and communication paths.
-- `docs/api-contract.md`: initial REST and STOMP contract.
-- `docs/postman-collection.json`: starter API collection.
+## Docker MySQL
 
-## Run dependencies
+Chay `docker compose --profile container-db up -d mysql` de su dung MySQL tren cong 3307. Docker tu chay `backend/database/full-project.sql` tren volume moi.
 
-Copy `.env.example` to `.env`, then run `docker compose up -d` to start MySQL, Redis, and RabbitMQ. Start Eureka, the services, and finally the gateway.
+## Build
 
-## Build Spring Boot modules
-
-The root `pom.xml` is a Maven aggregator for `backend/`; the backend POM manages Java 21, Spring Boot, and Spring Cloud versions. From the project root, run `.\mvnw.cmd package` on Windows (or `./mvnw package` on Unix). Each executable service is a separate Spring Boot application; `common-lib` is a shared library.
-
-The former demo source is preserved in `.legacy/demo-src/` and is outside the Maven reactor. Active Spring Boot source is under each module in `backend/`.
+Tu thu muc goc chay `.\mvnw.cmd package` tren Windows.
 
 ## Ports
 
