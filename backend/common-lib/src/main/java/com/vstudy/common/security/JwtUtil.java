@@ -14,4 +14,7 @@ public class JwtUtil {
     public Long userId(String token) {
         return Long.valueOf(Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload().getSubject());
     }
+    public String role(String token) {
+        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload().get("role", String.class);
+    }
 }

@@ -32,3 +32,4 @@ The former demo source is preserved in `.legacy/demo-src/` and is outside the Ma
 | Realtime | 8083 |
 | Productivity | 8084 |
 | Eureka | 8761 |
+| Frontend (Vite) | 5173 |

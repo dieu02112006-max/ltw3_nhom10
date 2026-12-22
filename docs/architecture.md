@@ -1,27 +1,27 @@
-# Kiến trúc Virtual Study Space
+# Kien truc Virtual Study Space
 
-## Ranh giới service
+## Ranh gioi service
 
-| Service | Cổng | Dữ liệu và trách nhiệm |
+| Service | Cong | Du lieu va trach nhiem |
 | --- | ---: | --- |
-| auth-service | 8081 | `auth_db`: tài khoản, đăng nhập, JWT, hồ sơ và quyền admin |
-| room-service | 8082 | `room_db`: danh mục space, phòng học, yêu thích, mã mời và quyền tham gia |
-| realtime-service | 8083 | `realtime_db` và Redis: chat, presence, Pomodoro đồng bộ, signaling tùy chọn |
-| productivity-service | 8084 | `productivity_db`: task, note, phiên tập trung và thống kê ngày |
-| api-gateway | 8080 | Gateway duy nhất cho REST và WebSocket, JWT, correlation ID, Redis rate limit |
-| discovery-server | 8761 | Eureka registration và discovery |
-| common-lib | — | DTO phản hồi, lỗi, sự kiện RabbitMQ và JWT helper dùng chung |
+| auth-service | 8081 | `auth_db`: tai khoan, dang nhap, JWT, ho so va quyen admin |
+| room-service | 8082 | `room_db`: danh muc space, phong hoc, yeu thich, ma moi va quyen tham gia |
+| realtime-service | 8083 | `realtime_db` va Redis: chat, presence, Pomodoro dong bo, signaling tuy chon |
+| productivity-service | 8084 | `productivity_db`: task, note, phien tap trung va thong ke ngay |
+| api-gateway | 8080 | Gateway duy nhat cho REST va WebSocket, JWT, correlation ID, Redis rate limit |
+| discovery-server | 8761 | Eureka registration va discovery |
+| common-lib | — | DTO phan hoi, loi, su kien RabbitMQ va JWT helper dung chung |
 
-## Luồng dữ liệu
+## Luong du lieu
 
-- Frontend gọi REST qua gateway: `/api/auth/**`, `/api/users/**`, `/api/spaces/**`, `/api/rooms/**`, `/api/tasks/**`, `/api/notes/**`, `/api/stats/**`.
-- STOMP/WebSocket đi qua Gateway `/ws` tới realtime-service; realtime-service xác thực JWT trên handshake/STOMP CONNECT và kiểm tra thành viên/chủ phòng cùng trạng thái phòng qua OpenFeign tới `GET /internal/rooms/{roomId}/access`.
-- Khi pha tập trung kết thúc, realtime-service phát `FocusSessionCompletedEvent` qua RabbitMQ exchange `vstudy.focus`, routing key `focus.completed`; productivity-service nhận queue `productivity.focus.completed`, lưu phiên Pomodoro và cộng thống kê theo ngày trong cùng transaction. Event trùng được bỏ qua.
-- Các service đăng ký Eureka. Mỗi service sở hữu database riêng; không truy vấn chéo database.
+- Frontend goi REST qua gateway: `/api/auth/**`, `/api/users/**`, `/api/spaces/**`, `/api/rooms/**`, `/api/tasks/**`, `/api/notes/**`, `/api/stats/**`.
+- STOMP/WebSocket di qua gateway `/ws` toi realtime-service; realtime-service xac thuc JWT tren handshake/STOMP CONNECT va kiem tra thanh vien/chu phong cung trang thai phong qua OpenFeign toi `GET /internal/rooms/{roomId}/access`.
+- Khi pha tap trung ket thuc, realtime-service phat `FocusSessionCompletedEvent` qua RabbitMQ exchange `vstudy.focus`, routing key `focus.completed`; productivity-service nhan queue `productivity.focus.completed`, luu phien Pomodoro va cong thong ke theo ngay trong cung transaction. Event trung duoc bo qua.
+- Cac service dang ky Eureka. Moi service so huu database rieng; khong truy van cheo database.
 
-## Quy tắc nghiệp vụ chính
+## Quy tac nghiep vu chinh
 
-- Room phân biệt `PRIVATE` và `PUBLIC`; chủ phòng có thể sửa/đóng phòng. Tham gia kiểm tra trạng thái và sức chứa.
-- Task, note, profile và thống kê thuộc về userId lấy từ JWT, không nhận userId tùy ý làm danh tính từ client.
-- Presence là tập người dùng theo room, cần dọn khi disconnect. Pomodoro là trạng thái chia sẻ theo room.
-- Video là signaling WebRTC tùy chọn; media không đi qua RabbitMQ.
+- Room phan biet `PRIVATE` va `PUBLIC`; chu phong co the sua/dong phong. Tham gia kiem tra trang thai va suc chua.
+- Task, note, profile va thong ke thuoc ve userId lay tu JWT, khong nhan userId tuy y lam danh tinh tu client.
+- Presence la tap nguoi dung theo room, can don khi disconnect. Pomodoro la trang thai chia se theo room.
+- Video la signaling WebRTC tuy chon; media khong di qua RabbitMQ.
