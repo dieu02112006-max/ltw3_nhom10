@@ -3,49 +3,37 @@ export default function TopBar({
   onOpenInvite,
   onSelectTool,
   onToggleFullscreen,
-  onToast,
+  session,
+  onOpenAuth,
+  onOpenAdmin,
+  onLogout,
+  focusMode,
+  onToggleFocusMode,
 }) {
   return (
     <header className="lifeat-topbar">
       <div className="top-left">
-        <button
-          className="focus-select"
-          onClick={() => onSelectTool('spaces')}
-        >
-          <span className="headphone">◖</span>
-          Focus
-          <span className="chevron">⌄</span>
+        <button className="focus-select" onClick={onToggleFocusMode} aria-pressed={focusMode}>
+          <span className="headphone">◖</span>{focusMode ? 'Đang tập trung' : 'Tập trung'}
         </button>
 
-        <button className="streak-chip" title="Study streak">
-          1 <span>🔥</span>
-        </button>
+        {session ? (
+          <>
+            {session.user?.role === 'ADMIN' && (
+              <button className="login-button" onClick={onOpenAdmin}>Bảng quản trị</button>
+            )}
+            <button className="signup-button" onClick={onLogout}>Đăng xuất</button>
+          </>
+        ) : (
+          <>
+            <button className="login-button" onClick={() => onOpenAuth('login')}>Đăng nhập</button>
+            <button className="signup-button" onClick={() => onOpenAuth('register')}>🚀 Đăng ký</button>
+          </>
+        )}
 
-        <button
-          className="signup-button"
-          onClick={() => onToast('Đăng nhập sẽ sớm được kết nối.')}
-        >
-          🚀 Sign Up
-        </button>
-
-        <button
-          className="desktop-button"
-          onClick={() => onToast('Study Cove web app')}
-        >
-          <span>⇩</span>
-          Desktop App
-        </button>
       </div>
 
       <div className="top-right">
-        <button
-          className="top-icon video-icon"
-          title="Video room"
-          onClick={onOpenInvite}
-        >
-          ▣
-        </button>
-
         <button className="invite-button" onClick={onOpenInvite}>
           Invite
         </button>
@@ -68,7 +56,8 @@ export default function TopBar({
 
         <button
           className="profile-button"
-          onClick={() => onToast('Đăng nhập để xem hồ sơ.')}
+          onClick={() => session ? onLogout() : onOpenAuth('login')}
+          aria-label={session ? 'Đăng xuất' : 'Đăng nhập'}
         >
           ♙⌄
         </button>

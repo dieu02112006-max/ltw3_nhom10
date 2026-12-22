@@ -1,59 +1,35 @@
 # Virtual Study Space
 
-<<<<<<< HEAD
-Virtual Study Space is a study dashboard with two backend services: `auth-service` and `productivity-service`.
+Ứng dụng không gian học tập gồm frontend React/Vite và các dịch vụ Spring Boot trong `backend/`: gateway, xác thực, danh mục không gian/phòng học, realtime, năng suất, discovery và thư viện dùng chung.
 
-The supplied report describes a broader virtual study room product. This project follows the requested two-service scope: authentication/profile data belongs to `auth-service`; tasks, notes, Pomodoro sessions, and study stats belong to `productivity-service`. Room discovery and realtime collaboration are represented as UI concepts and are outside these two service boundaries.
-=======
-Starter project for a virtual study room platform, organized into auth, room, realtime, productivity, gateway, and discovery services.
+## Chạy nhanh
 
-The supplied requirements describe account registration and profile management, spaces and rooms, shared presence/chat/Pomodoro, tasks/notes/focus statistics, Eureka discovery, JWT gateway authentication, Redis, and RabbitMQ. The realtime service implements JWT-protected STOMP, room-access checks, room presence, persisted chat history, shared Pomodoro state and focus events; its destinations and the room-service access-check contract are documented in `docs/api-contract.md`.
->>>>>>> origin/main
+1. Cài Java 21, Node.js và MySQL. Import [backend/database/full-project.sql](backend/database/full-project.sql) bằng MySQL Workbench hoặc dòng lệnh để tạo database và bảng; file không chèn dữ liệu giả. Cấu hình `DB_URL`, `DB_USER`, `DB_PASSWORD` trong môi trường chạy backend (mẫu ở `.env.example`).
+2. Mở một terminal riêng cho từng dịch vụ backend và chạy từ thư mục gốc dự án:
 
-## Layout
+   ```powershell
+   .\mvnw.cmd -f backend\discovery-server\pom.xml spring-boot:run
+   .\mvnw.cmd -f backend\auth-service\pom.xml spring-boot:run
+   .\mvnw.cmd -f backend\room-service\pom.xml spring-boot:run
+   .\mvnw.cmd -f backend\productivity-service\pom.xml spring-boot:run
+   .\mvnw.cmd -f backend\api-gateway\pom.xml spring-boot:run
+   ```
 
-- `backend/`: Java 21 Maven multi-module project.
-- `frontend/`: React + Vite UI scaffold.
-- `docs/architecture.md`: service ownership and communication paths.
-- `docs/api-contract.md`: initial REST and STOMP contract.
-- `docs/postman-collection.json`: starter API collection.
+   Giữ các terminal mở. Frontend gọi auth-service để đăng nhập/đăng ký và API Gateway cho không gian, phòng, công việc, ghi chú và thống kê. Dữ liệu chỉ xuất hiện sau khi người dùng đăng ký hoặc tạo nội dung; các danh mục chưa có dữ liệu sẽ hiển thị trống.
+3. Trong terminal khác, chạy frontend:
 
-## Run dependencies
+   ```powershell
+   cd frontend
+   npm.cmd install
+   npm.cmd run dev
+   ```
 
-<<<<<<< HEAD
-Start your MySQL server and make sure the `ltw3_nhom10` database is available. Copy `.env.example` to `.env` and set `DB_USER`/`DB_PASSWORD` for your local MySQL account. The optional Docker database is separate and uses port 3307: `docker compose --profile container-db up -d mysql`. Start the two Spring Boot applications, then the Vite frontend.
+4. Mở `http://localhost:5173`. Chỉ tài khoản có role `ADMIN` mới vào được `http://localhost:5173/admin`.
 
-## Build Spring Boot modules
+Để chạy MySQL bằng Docker, dùng `docker compose --profile container-db up -d mysql`. Trên volume MySQL mới, Docker tự chạy `full-project.sql`; file init không chạy lại trên volume đã tồn tại, nên hãy import thủ công trong Workbench nếu database cũ chưa có schema. Cấu hình này ánh xạ MySQL sang cổng máy 3307; cập nhật `DB_URL` tương ứng và đặt `DB_PASSWORD=root` trong môi trường backend nếu dùng Docker.
 
-The root `pom.xml` is a Maven aggregator for `backend/`; the backend POM includes `common-lib`, `auth-service`, and `productivity-service`. From the project root, run `.\mvnw.cmd package` on Windows (or `./mvnw package` on Unix). Each executable service is a separate Spring Boot application.
+## Cấp quyền quản trị
 
-The former demo source is preserved in `.legacy/demo-src/` and is outside the Maven reactor. Active Spring Boot source is under each module in `backend/`.
+Đăng ký tài khoản người dùng trước, sau đó cấp role bằng lệnh SQL trong database `ltw3_nhom10`: `UPDATE users SET role='ADMIN' WHERE email='email-cua-ban';`. Đăng xuất rồi đăng nhập lại để nhận role mới. Tài khoản thường vẫn dùng trang học tập, còn trang quản trị yêu cầu role `ADMIN` được auth-service xác nhận.
 
-The frontend opens on the login screen. Register an account (email, password of at least 8 characters, and display name); the auth service writes to `users` and `profiles` in `ltw3_nhom10`. Click the profile at the bottom of the sidebar to log out.
-
-=======
-Copy `.env.example` to `.env`, then run `docker compose up -d` to start MySQL, Redis, and RabbitMQ. Start Eureka, the services, and finally the gateway.
-
-## Build Spring Boot modules
-
-The root `pom.xml` is a Maven aggregator for `backend/`; the backend POM manages Java 21, Spring Boot, and Spring Cloud versions. From the project root, run `.\mvnw.cmd package` on Windows (or `./mvnw package` on Unix). Each executable service is a separate Spring Boot application; `common-lib` is a shared library.
-
-The former demo source is preserved in `.legacy/demo-src/` and is outside the Maven reactor. Active Spring Boot source is under each module in `backend/`.
-
->>>>>>> origin/main
-## Ports
-
-| Component | Port |
-| --- | ---: |
-<<<<<<< HEAD
-| Auth | 8081 |
-| Productivity | 8084 |
-| Frontend (Vite) | 5173 |
-=======
-| Gateway | 8080 |
-| Auth | 8081 |
-| Room | 8082 |
-| Realtime | 8083 |
-| Productivity | 8084 |
-| Eureka | 8761 |
->>>>>>> origin/main
+Trang quản trị hiển thị danh sách tài khoản, phòng và thư viện mà các API tải được; các bảng trống là bình thường trước khi có người dùng tạo dữ liệu.

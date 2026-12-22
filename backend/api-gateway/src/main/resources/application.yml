@@ -5,6 +5,14 @@ spring:
     name: api-gateway
   cloud:
     gateway:
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: ["http://localhost:*", "http://127.0.0.1:*"]
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
       routes:
         - id: realtime-chat
           uri: lb://realtime-service
@@ -13,15 +21,15 @@ spring:
         - id: auth
           uri: lb://auth-service
           predicates:
-            - Path=/api/auth/**,/api/users/**
+            - Path=/api/auth/**,/api/users/**,/api/admin/**
         - id: rooms
           uri: lb://room-service
           predicates:
-            - Path=/api/spaces/**,/api/rooms/**
+            - Path=/api/spaces/**,/api/rooms/**,/api/music/**
         - id: productivity
           uri: lb://productivity-service
           predicates:
-            - Path=/api/tasks/**,/api/notes/**,/api/stats/**
+            - Path=/api/tasks/**,/api/notes/**,/api/stats/**,/api/pomodoro/**
         - id: realtime
           uri: lb://realtime-service
           predicates:
@@ -30,3 +38,6 @@ eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+app:
+  jwt:
+    secret: ${JWT_SECRET:development-only-secret-key-change-this-32-bytes-minimum}

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { categoryArt, getSpacePhoto } from '../constants/studySpaces';
+import { getSoundscapeState, setSoundscapeVolume } from './soundscape';
 
 export default function SpacesPanel({
   activeSpace,
@@ -17,16 +19,17 @@ export default function SpacesPanel({
   onToggleFavorite,
   onToast,
 }) {
+  const [masterVolume, setMasterVolume] = useState(() => getSoundscapeState().masterVolume);
   return (
     <section className="floating-panel spaces-panel">
       <div className="panel-tabs">
-        {['Videos', 'Images', 'Favorites'].map((tab) => (
+        {[['Videos', 'Ảnh động'], ['Images', 'Ảnh tĩnh'], ['Favorites', 'Yêu thích']].map(([tab, label]) => (
           <button
             className={panelTab === tab ? 'panel-tab active' : 'panel-tab'}
             key={tab}
             onClick={() => onSetPanelTab(tab)}
           >
-            {tab}
+            {label}
           </button>
         ))}
         <button
@@ -124,7 +127,7 @@ export default function SpacesPanel({
 
         <div className="player-volume">
           <span>◖</span>
-          <input aria-label="Volume" type="range" min="0" max="100" defaultValue="5" />
+          <input aria-label="Âm lượng âm thanh nền" type="range" min="0" max="100" value={masterVolume} onChange={(event) => setMasterVolume(setSoundscapeVolume(event.target.value))} />
         </div>
       </div>
     </section>
