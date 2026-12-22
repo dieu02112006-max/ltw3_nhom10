@@ -24,7 +24,8 @@ public class FocusEventPublisher {
                 state.roomId(),
                 state.focusStartedAt(),
                 endedAt,
-                durationMinutes);
+                durationMinutes,
+                (int) (PomodoroPhase.SHORT_BREAK.durationSeconds() / 60));
         rabbitTemplate.convertAndSend(EventNames.EXCHANGE, EventNames.ROUTING_KEY, event);
     }
 }
