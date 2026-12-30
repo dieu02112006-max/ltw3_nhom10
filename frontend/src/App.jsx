@@ -45,13 +45,19 @@ export default function App() {
       .then((response) => {
         const user = response.data;
         if (!user?.role) throw new Error('Không xác minh được tài khoản.');
-        const verified = { ...saved, user };
+        const latest = readSession();
+        if (!latest) throw new Error('Phiên đăng nhập đã hết hạn.');
+        const verified = { ...latest, user };
         saveSession(verified);
         setSession(verified);
       })
-      .catch(() => {
-        clearSession();
-        setSession(null);
+      .catch((error) => {
+        if (error.response?.status === 401 || error.response?.status === 403 || error.response?.status === 404) {
+          clearSession();
+          setSession(null);
+        } else {
+          setSession(saved);
+        }
       })
       .finally(() => setSessionReady(true));
   }, []);
@@ -69,6 +75,7 @@ export default function App() {
   useEffect(() => {
     const onSessionExpired = () => {
       setSession(null);
+      setAuthMode('login');
       if (window.location.pathname === '/admin') {
         setAdminRoute(true);
         setAuthMode('login');
@@ -99,7 +106,8 @@ export default function App() {
 
   async function handleLogout() {
     try {
-      if (session?.refreshToken) await authApi.logout({ refreshToken: session.refreshToken });
+      const refreshToken = localStorage.getItem('vs-refresh');
+      if (refreshToken) await authApi.logout({ refreshToken });
     } catch {
       // Clear the browser session even if the auth service is offline.
     }

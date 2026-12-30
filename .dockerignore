@@ -3,3 +3,6 @@
 **/target
 **/node_modules
 **/dist
+.migration-backups
+.legacy
+.media-work

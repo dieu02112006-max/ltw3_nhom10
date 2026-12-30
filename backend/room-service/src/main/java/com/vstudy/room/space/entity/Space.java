@@ -22,6 +22,10 @@ public class Space {
     public Space(String name, String category, String description, String imageUrl) {
         this.name = name; this.category = category; this.description = description; this.imageUrl = imageUrl;
     }
+    public Space(String name, String category, String description, String imageUrl, String videoUrl) {
+        this(name, category, description, imageUrl);
+        this.videoUrl = videoUrl;
+    }
     public Long getId() { return id; }
     public String getName() { return name; }
     public String getCategory() { return category; }

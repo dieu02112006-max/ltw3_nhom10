@@ -57,3 +57,15 @@ Tu thu muc goc chay `.\mvnw.cmd package` tren Windows.
 | Productivity | 8084 |
 | Eureka | 8761 |
 | Frontend (Vite) | 5173 |
+# Dữ liệu ảnh không gian
+
+Bảng `study_spaces` lưu ảnh tĩnh ở `image_url` và video ở `video_url`.
+Danh mục mặc định có 20 ảnh và video chuyển động được tạo từ các ảnh đó.
+Tệp được phục vụ từ `frontend/public/scenes`. Nguồn ảnh là các đường dẫn Unsplash
+trong lịch sử danh mục. Có thể tạo lại video bằng
+`frontend/scripts/generate_scene_media.cjs` với curl và ffmpeg.
+
+Với cơ sở dữ liệu đã có bản trùng, sao lưu trước khi chạy
+`backend/database/fix-space-media.sql`. Script gộp các dòng có cùng tên,
+danh mục và đường dẫn, đồng thời cập nhật liên kết phòng, yêu thích và tùy chọn.
+Các đường dẫn `/assets/scenes/` từ bản cũ cần tệp gốc tương ứng.

@@ -20,6 +20,8 @@ export default function UtilityPanel({
   onCreateRoom,
   onJoinRoom,
   onJoinCode,
+  onOpenInvite,
+  onOpenProfile,
   onSelectTool,
   onToggleFullscreen,
   fullscreen,
@@ -63,7 +65,8 @@ export default function UtilityPanel({
       ) : activeTool === 'media' ? (
         <MediaPanel />
       ) : activeTool === 'more' ? (
-        <MorePanel onSelectTool={onSelectTool} onCreateRoom={onCreateRoom} onJoinRoom={onJoinRoom} onToggleFullscreen={onToggleFullscreen} fullscreen={fullscreen} />
+        <MorePanel onSelectTool={onSelectTool} onCreateRoom={onCreateRoom} onJoinRoom={onJoinCode}
+          onOpenInvite={onOpenInvite} onOpenProfile={onOpenProfile} session={session} onOpenAuth={onOpenAuth} />
       ) : (
         <div className="panel-empty">This tool will be connected soon.</div>
       )}

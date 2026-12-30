@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { noteApi } from '../api/noteApi';
 import { roomApi } from '../api/roomApi';
 import { spaceApi } from '../api/spaceApi';
@@ -11,6 +11,8 @@ export function useStudyData(notify, authenticated) {
   const [rooms, setRooms] = useState([]);
   const [myRooms, setMyRooms] = useState([]);
   const [favorites, setFavorites] = useState([]);
+  const pendingFavorites = useRef(new Set());
+  const [pendingFavoriteIds, setPendingFavoriteIds] = useState(() => new Set());
   const [activeSpace, setActiveSpace] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -29,7 +31,7 @@ export function useStudyData(notify, authenticated) {
     if (spaceResult.status === 'fulfilled') {
       const nextSpaces = getApiData(spaceResult.value);
       setSpaces(nextSpaces);
-      setActiveSpace((current) => current ?? nextSpaces[0] ?? null);
+      setActiveSpace((current) => current ?? nextSpaces.find(space => space.videoUrl && !space.videoUrl.startsWith('/assets/scenes/')) ?? nextSpaces.find(space => space.imageUrl) ?? null);
     } else {
       notify('Không kết nối được room-service. Kiểm tra máy chủ và database.');
     }
@@ -60,21 +62,33 @@ export function useStudyData(notify, authenticated) {
   );
 
   const toggleFavorite = useCallback(async (space) => {
+    if (pendingFavorites.current.has(space.id)) return;
+    const wasFavorite = favoriteIds.has(space.id);
+    pendingFavorites.current.add(space.id);
+    setPendingFavoriteIds(new Set(pendingFavorites.current));
+    setFavorites(current => wasFavorite
+      ? current.filter(item => item.id !== space.id)
+      : [space, ...current.filter(item => item.id !== space.id)]);
     try {
-      if (favoriteIds.has(space.id)) {
+      if (wasFavorite) {
         await spaceApi.removeFavorite(space.id);
       } else {
         await spaceApi.addFavorite(space.id);
       }
-
-      const response = await spaceApi.favorites();
-      setFavorites(getApiData(response));
     } catch (error) {
+      setFavorites(current => wasFavorite
+        ? [space, ...current.filter(item => item.id !== space.id)]
+        : current.filter(item => item.id !== space.id));
       const message = error.response?.status === 401
-        ? 'Đăng nhập để lưu không gian yêu thích.'
-        : 'Chưa cập nhật được yêu thích.';
+        ? 'Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại.'
+        : !error.response || error.response.status >= 500
+          ? 'Không kết nối được máy chủ yêu thích. Vui lòng thử lại.'
+          : 'Chưa cập nhật được yêu thích.';
 
       notify(message);
+    } finally {
+      pendingFavorites.current.delete(space.id);
+      setPendingFavoriteIds(new Set(pendingFavorites.current));
     }
   }, [favoriteIds, notify]);
 
@@ -82,6 +96,7 @@ export function useStudyData(notify, authenticated) {
     activeSpace,
     categories,
     favoriteIds,
+    pendingFavoriteIds,
     favorites,
     loading,
     rooms,
@@ -105,7 +120,12 @@ export function useToolItems(activeTool, authenticated = false) {
       const response = await api.list();
       setResult({ items: getApiData(response), loading: false, error: '' });
     } catch (error) {
-      setResult({ items: [], loading: false, error: error.response?.status === 401 ? 'Đăng nhập để lưu và xem dữ liệu của bạn.' : 'Không kết nối được productivity-service.' });
+      const message = error.response?.status === 401
+        ? 'Phiên đăng nhập không còn hợp lệ. Vui lòng đăng nhập lại.'
+        : error.response?.status === 429
+          ? 'Máy chủ đang bận. Vui lòng thử lại sau.'
+          : 'Không tải được dữ liệu công việc. Vui lòng thử lại.';
+      setResult({ items: [], loading: false, error: message });
     }
   }, [activeTool, authenticated]);
 

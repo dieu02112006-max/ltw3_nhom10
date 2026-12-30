@@ -6,7 +6,7 @@ import com.vstudy.common.exception.ErrorCode;
 import com.vstudy.room.room.entity.RoomType;
 import com.vstudy.room.room.entity.StudyRoom;
 import com.vstudy.room.room.entity.RoomMember;
-import com.vstudy.room.room.repository.RoomMemberRepository;
+import com.vstudy.room.room.repository.StudyRoomMemberRepository;
 import com.vstudy.room.room.repository.StudyRoomRepository;
 import com.vstudy.room.space.entity.Space;
 import com.vstudy.room.space.repository.SpaceRepository;
@@ -26,9 +26,9 @@ import java.util.stream.Stream;
 public class RoomController {
     private final StudyRoomRepository rooms;
     private final SpaceRepository spaces;
-    private final RoomMemberRepository members;
+    private final StudyRoomMemberRepository members;
 
-    public RoomController(StudyRoomRepository rooms, SpaceRepository spaces, RoomMemberRepository members) {
+    public RoomController(StudyRoomRepository rooms, SpaceRepository spaces, StudyRoomMemberRepository members) {
         this.rooms = rooms; this.spaces = spaces; this.members = members;
     }
 

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { roomApi } from '../api/roomApi';
 import { getApiData } from '../constants/studySpaces';
+import { apiBase } from '../api/apiConfig';
 
 function socketUrl() {
-  const api = new URL(import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api', window.location.href);
+  const api = new URL(apiBase, window.location.href);
   api.protocol = api.protocol === 'https:' ? 'wss:' : 'ws:';
   api.pathname = '/ws';
   api.search = '';
