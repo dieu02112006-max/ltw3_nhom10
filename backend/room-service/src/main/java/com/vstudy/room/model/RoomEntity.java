@@ -6,7 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "rooms")
+@Table(name = "study_rooms")
 public class RoomEntity {
     @Id
     private Long id;
@@ -14,8 +14,8 @@ public class RoomEntity {
     @Column(name = "owner_id", nullable = false)
     private Long ownerId;
 
-    @Column(name = "status", nullable = false)
-    private String status;
+    @Column(name = "active", nullable = false)
+    private boolean active;
 
     protected RoomEntity() {
     }
@@ -25,6 +25,6 @@ public class RoomEntity {
     }
 
     public String getStatus() {
-        return status;
+        return active ? "ACTIVE" : "CLOSED";
     }
 }

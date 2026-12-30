@@ -12,16 +12,22 @@ import TimerPanel from './TimerPanel';
 export default function UtilityPanel({
   activeTool,
   rooms,
+  myRooms,
   toolItems,
   session,
   onOpenAuth,
   onClose,
   onCreateRoom,
   onJoinRoom,
+  onJoinCode,
   onSelectTool,
   onToggleFullscreen,
   fullscreen,
 }) {
+  const [roomTab, setRoomTab] = useState('public');
+  const [roomSearch, setRoomSearch] = useState('');
+  const roomResults = (roomTab === 'public' ? rooms : myRooms).filter(room =>
+    `${room.name} ${room.space?.name ?? ''}`.toLocaleLowerCase('vi').includes(roomSearch.trim().toLocaleLowerCase('vi')));
   const title = navGroups.flat().find((item) => item.id === activeTool)?.label ?? 'Tools';
 
   return (
@@ -35,10 +41,16 @@ export default function UtilityPanel({
 
       {activeTool === 'rooms' ? (
         <>
-          <button className="panel-create" onClick={onCreateRoom}>
-            ＋ Create a room
-          </button>
-          <RoomList rooms={rooms} onJoin={onJoinRoom} />
+          <div className="room-panel-actions">
+            <button className="panel-create" onClick={onCreateRoom}>＋ Tạo phòng</button>
+            <button className="panel-create" onClick={onJoinCode}>Nhập mã mời</button>
+          </div>
+          <div className="room-tabs">
+            <button aria-pressed={roomTab === 'public'} onClick={() => setRoomTab('public')}>Công khai</button>
+            <button aria-pressed={roomTab === 'mine'} onClick={() => setRoomTab('mine')}>Phòng của tôi</button>
+          </div>
+          <input className="room-search" value={roomSearch} onChange={event => setRoomSearch(event.target.value)} placeholder="Tìm phòng học…" aria-label="Tìm phòng học" />
+          <RoomList rooms={roomResults} onJoin={onJoinRoom} />
         </>
       ) : activeTool === 'tasks' || activeTool === 'notes' ? (
         <ToolItems activeTool={activeTool} items={toolItems} session={session} onOpenAuth={onOpenAuth} />

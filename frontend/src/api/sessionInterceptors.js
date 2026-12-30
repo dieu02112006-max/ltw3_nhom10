@@ -25,7 +25,7 @@ export function installSessionInterceptors(client) {
   });
   client.interceptors.response.use(response => response, async error => {
     const request = error.config;
-    const authRoute = request?.url?.includes('/auth/login') || request?.url?.includes('/auth/register') || request?.url?.includes('/auth/refresh');
+    const authRoute = request?.url?.includes('/auth/login') || request?.url?.includes('/auth/register') || request?.url?.includes('/auth/refresh') || request?.url?.includes('/users/me/password');
     if (error.response?.status !== 401 || !request || request._retried || authRoute) return Promise.reject(error);
     request._retried = true;
     try {

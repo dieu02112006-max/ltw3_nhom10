@@ -1,6 +1,6 @@
 export default function RoomList({ rooms, onJoin }) {
   if (rooms.length === 0) {
-    return <div className="panel-empty">No public rooms yet.</div>;
+    return <div className="panel-empty">Chưa có phòng học.</div>;
   }
 
   return (
@@ -18,7 +18,7 @@ export default function RoomList({ rooms, onJoin }) {
           <span>
             <strong>{room.name}</strong>
             <small>
-              {room.memberCount ?? 1} studying · {room.space?.name ?? 'Open room'}
+              {room.memberCount}/{room.maxMembers} thành viên · {room.type === 'PRIVATE' ? 'Riêng tư' : 'Công khai'} · {room.space?.name ?? 'Không gian chung'}
             </small>
           </span>
 

@@ -23,6 +23,12 @@ Dừng các container bằng `docker compose down`. MySQL giữ dữ liệu tron
 
 Compose khởi động frontend, các service Spring Boot, MySQL, Redis và RabbitMQ. Lần đầu cần tải image và thư viện Maven nên có thể mất vài phút.
 
+## Chuyển dữ liệu từ bản SQL cũ
+
+Dữ liệu trong `docs/ltw3_nhom10.sql` đã được chuyển vào MySQL của dự án đang chạy. Bản sao trước khi chuyển nằm trong `.migration-backups/` và được Git bỏ qua.
+
+Script `backend/database/migrate-legacy.sql` dùng cho lần chuyển vào database có bảng người dùng trống. Script giả định bản SQL cũ đã được nhập vào database riêng tên `legacy_import`. Không chạy lại trên dữ liệu đã chuyển. Các phòng riêng tư được nhập ở trạng thái ngừng hoạt động vì cấu trúc phòng hiện tại không lưu mật khẩu phòng. Phiên đăng nhập cũ không được khôi phục.
+
 ## Chạy trực tiếp trên máy
 
 1. Cài Java 21, Node.js và MySQL. Import [backend/database/full-project.sql](backend/database/full-project.sql) bằng MySQL Workbench hoặc dòng lệnh để tạo database và bảng; file không chèn dữ liệu giả. Sao chép `.env.example` thành `.env`; các Spring service sẽ tự đọc thông tin kết nối từ file đó.

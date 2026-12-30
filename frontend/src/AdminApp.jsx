@@ -50,7 +50,7 @@ export default function AdminApp({ user, onHome, onLogout }) {
 
   const refreshData = useCallback(async () => {
     setLoading(true);
-    const results = await Promise.allSettled([adminApi.users(), roomApi.list(), spaceApi.list(), musicApi.list()]);
+    const results = await Promise.allSettled([adminApi.users(), roomApi.admin(), spaceApi.list(), musicApi.list()]);
     setData({
       users: results[0].status === 'fulfilled' ? results[0].value : [],
       rooms: results[1].status === 'fulfilled' ? getApiData(results[1].value) : [],
@@ -107,6 +107,15 @@ export default function AdminApp({ user, onHome, onLogout }) {
     setNotice('Đã xuất danh sách tài khoản từ database.');
   }
 
+  async function closeRoom(id) {
+    if (!window.confirm('Đóng phòng này cho tất cả thành viên?')) return;
+    try {
+      await roomApi.adminClose(id);
+      setNotice('Đã đóng phòng học.');
+      await refreshData();
+    } catch (err) { setError(err.response?.data?.message || 'Không đóng được phòng.'); }
+  }
+
   return (
     <div className="admin-shell">
       <aside className="sidebar">
@@ -121,7 +130,7 @@ export default function AdminApp({ user, onHome, onLogout }) {
           {error && <div className="database-feedback" role="alert">{error} Dữ liệu hiển thị bên dưới chỉ gồm những API tải thành công.</div>}
           {activePage === 'overview' && <Overview users={members} rooms={filteredRooms} spaces={data.spaces} music={data.music} loading={loading} adminName={user?.displayName || user?.email || 'Admin'} onExport={exportReport} onNavigate={setActivePage} />}
           {activePage === 'users' && <DatabaseManager users={filteredMembers} loading={loading} search={search} onUsersChange={refreshData} />}
-          {activePage === 'rooms' && <RoomsPage rooms={filteredRooms} loading={loading} />}
+          {activePage === 'rooms' && <RoomsPage rooms={filteredRooms} loading={loading} onCloseRoom={closeRoom} />}
           {activePage === 'library' && <LibraryPage items={filteredLibrary} loading={loading} />}
           {activePage === 'settings' && <SettingsPage />}
           <footer className="page-footer"><span>© 2026 Study Space</span><span><i /> Dữ liệu lấy từ API và MySQL</span></footer>
@@ -165,9 +174,9 @@ function EmptyState({ text }) {
   return <div className="empty-state"><span><Icon name="search" size={20} /></span><p>{text}</p></div>;
 }
 
-function RoomsPage({ rooms, loading }) {
+function RoomsPage({ rooms, loading, onCloseRoom }) {
   return <><PageHeading eyebrow="KHÔNG GIAN HỌC TẬP" title="Phòng học" description="Danh sách phòng được lấy trực tiếp từ room-service." action={<span className="page-count"><span />{rooms.filter((room) => room.status === 'Đang hoạt động').length} phòng đang mở</span>} />
-    <div className="room-grid">{rooms.map((room) => <article className="panel room-card" key={room.id}><div className={`room-cover ${room.tone}`}><span className="room-cover-icon"><Icon name="door" size={27} /></span><span className="room-privacy">{room.private ? 'Riêng tư' : 'Công khai'}</span></div><div className="room-card-body"><div className="room-card-title"><h2>{room.name}</h2></div><p>{room.scene}</p><div className="room-card-footer"><span className="owner">{room.owner}</span><span className="room-count">{room.members}/{room.limit}</span></div><div className="room-status-row"><span>{room.status}</span><span>ID #{room.id}</span></div></div></article>)}
+    <div className="room-grid">{rooms.map((room) => <article className="panel room-card" key={room.id}><div className={`room-cover ${room.tone}`}><span className="room-cover-icon"><Icon name="door" size={27} /></span><span className="room-privacy">{room.private ? 'Riêng tư' : 'Công khai'}</span></div><div className="room-card-body"><div className="room-card-title"><h2>{room.name}</h2></div><p>{room.scene}</p><div className="room-card-footer"><span className="owner">{room.owner}</span><span className="room-count">{room.members}/{room.limit}</span></div><div className="room-status-row"><span>{room.status}</span><span>ID #{room.id}</span></div>{room.status === 'Đang hoạt động' && <button className="button button-outline" onClick={() => onCloseRoom(room.id)}>Đóng phòng</button>}</div></article>)}
       {!loading && rooms.length === 0 && <div className="panel empty-panel"><EmptyState text="Database chưa có phòng học." /></div>}
       {loading && <div className="panel empty-panel"><EmptyState text="Đang tải danh sách phòng…" /></div>}
     </div>

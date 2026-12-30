@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ChatPanel from './components/ChatPanel';
 import RoomModal from './components/RoomModal';
+import RoomWorkspace from './components/RoomWorkspace';
+import ProfileDialog from './components/ProfileDialog';
 import SpacesPanel from './components/SpacesPanel';
 import TimerWidget from './components/TimerWidget';
 import Toast from './components/Toast';
@@ -12,7 +14,7 @@ import { usePomodoroTimer } from './hooks/usePomodoroTimer';
 import { useStudyData, useToolItems } from './hooks/useStudyData';
 import { roomApi } from './api/roomApi';
 
-export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, authDialog }) {
+export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, onUpdateUser, authDialog }) {
   const [activeTool, setActiveTool] = useState('spaces');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
@@ -30,6 +32,16 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
   const [createdRoom, setCreatedRoom] = useState(null);
   const [inviteCode, setInviteCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [currentRoom, setCurrentRoom] = useState(null);
+  const [roomMinimized, setRoomMinimized] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!session) {
+      setCurrentRoom(null);
+      setProfileOpen(false);
+    }
+  }, [session]);
 
   const notify = useCallback((message) => {
     setNotice(message);
@@ -44,15 +56,12 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
     favorites,
     loading,
     rooms,
+    myRooms,
     setActiveSpace,
     spaces,
     toggleFavorite,
     loadData,
-  } = useStudyData(notify);
-
-  useEffect(() => {
-    if (session) loadData();
-  }, [loadData, session]);
+  } = useStudyData(notify, Boolean(session));
 
   useEffect(() => {
     const onKeyDown = (event) => { if (event.key === 'Escape') setFocusMode(false); };
@@ -80,19 +89,8 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
     });
   }, [category, favorites, panelTab, search, spaces]);
 
-  const visibleRooms = useMemo(() => {
-    const searchTerm = search.trim().toLocaleLowerCase('vi');
-
-    return rooms.filter((room) => {
-      const text = `${room.name} ${room.space?.name ?? ''}`.toLocaleLowerCase('vi');
-      return text.includes(searchTerm);
-    });
-  }, [rooms, search]);
-
   const selectTool = (tool) => {
     setActiveTool(tool);
-
-    if (tool === 'rooms') openJoinModal();
 
     if (tool === 'timer') {
       document.querySelector('.timer-widget')?.classList.add('widget-pulse');
@@ -107,6 +105,7 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
   };
 
   const openCreateModal = () => {
+    if (!session) { onOpenAuth('login'); return; }
     setCreatedRoom(null);
     setModal('create');
   };
@@ -152,9 +151,13 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
     setBusy(true);
 
     try {
-      await roomApi.join(inviteCode);
+      const response = await roomApi.join(inviteCode);
       setModal('');
       setInviteCode('');
+      const room = getApiData(response);
+      setCurrentRoom(room);
+      setRoomMinimized(false);
+      if (room.space) setActiveSpace(room.space);
       await loadData();
       notify('Đã tham gia phòng học.');
     } catch (error) {
@@ -165,6 +168,47 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
     } finally {
       setBusy(false);
     }
+  };
+
+  const enterRoom = async (room) => {
+    if (!session) { onOpenAuth('login'); return; }
+    setBusy(true);
+    try {
+      const response = room.joined ? await roomApi.get(room.id) : await roomApi.joinPublic(room.id);
+      const joined = getApiData(response);
+      setCurrentRoom(joined);
+      setRoomMinimized(false);
+      if (joined.space) setActiveSpace(joined.space);
+      setModal('');
+      setChatOpen(false);
+      await loadData();
+    } catch (error) {
+      notify(error.response?.data?.message || 'Không vào được phòng học.');
+    } finally { setBusy(false); }
+  };
+
+  const exitRoom = async (action) => {
+    setBusy(true);
+    try {
+      await (action === 'close' ? roomApi.close(currentRoom.id) : roomApi.leave(currentRoom.id));
+      setCurrentRoom(null);
+      await loadData();
+      notify(action === 'close' ? 'Đã đóng phòng.' : 'Đã rời phòng.');
+    } catch (error) { notify(error.response?.data?.message || 'Không thực hiện được thao tác.'); }
+    finally { setBusy(false); }
+  };
+
+  const updateRoom = async (action, data) => {
+    setBusy(true);
+    try {
+      const response = action === 'invite' ? await roomApi.rotateInvite(currentRoom.id) : await roomApi.update(currentRoom.id, data);
+      const updated = getApiData(response);
+      setCurrentRoom(updated);
+      if (updated.space) setActiveSpace(updated.space);
+      await loadData();
+      return true;
+    } catch (error) { notify(error.response?.data?.message || 'Không cập nhật được phòng.'); return false; }
+    finally { setBusy(false); }
   };
 
   const toggleFullscreen = async () => {
@@ -212,6 +256,7 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
         onOpenAuth={onOpenAuth}
         onOpenAdmin={onOpenAdmin}
         onLogout={onLogout}
+        onOpenProfile={() => setProfileOpen(true)}
       />
 
       <ToolRail activeTool={activeTool} onSelectTool={selectTool} />
@@ -239,13 +284,15 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
       {activeTool && activeTool !== 'spaces' && (
         <UtilityPanel
           activeTool={activeTool}
-          rooms={visibleRooms}
+          rooms={rooms}
+          myRooms={myRooms}
           toolItems={toolItems}
           session={session}
           onOpenAuth={onOpenAuth}
           onClose={() => setActiveTool('spaces')}
           onCreateRoom={openCreateModal}
-          onJoinRoom={openJoinModal}
+          onJoinRoom={enterRoom}
+          onJoinCode={() => openJoinModal()}
           onSelectTool={selectTool}
           onToggleFullscreen={toggleFullscreen}
           fullscreen={fullscreen}
@@ -285,7 +332,7 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
           rooms={rooms}
           onClose={() => setChatOpen(false)}
           onCreateRoom={openCreateModal}
-          onJoinRoom={openJoinModal}
+          onJoinRoom={enterRoom}
         />
       )}
 
@@ -301,6 +348,7 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
           createdRoom={createdRoom}
           spaces={spaces}
           onClose={() => setModal('')}
+          onEnterRoom={enterRoom}
           onCreateRoom={createRoom}
           onJoinRoom={joinRoom}
           onInviteCodeChange={setInviteCode}
@@ -310,6 +358,14 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, au
           onMaxMembersChange={(value) => setMaxMembers(Number(value))}
         />
       )}
+
+      {currentRoom && session && <>
+        <RoomWorkspace key={currentRoom.id} room={currentRoom} spaces={spaces} userId={session.user?.id}
+          minimized={roomMinimized} busy={busy} onClose={() => setRoomMinimized(true)} onExit={exitRoom} onUpdate={updateRoom} />
+        {roomMinimized && <button className="room-dock" onClick={() => setRoomMinimized(false)}>▣ {currentRoom.name} · Mở phòng</button>}
+      </>}
+      {profileOpen && session && <ProfileDialog user={session.user} onClose={() => setProfileOpen(false)}
+        onUpdate={onUpdateUser} onLogout={onLogout} onNotify={notify} />}
 
       <Toast message={notice} />
       {authDialog}

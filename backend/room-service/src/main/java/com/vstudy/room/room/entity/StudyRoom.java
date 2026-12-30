@@ -30,7 +30,7 @@ public class StudyRoom {
     protected StudyRoom() {}
     public StudyRoom(String name, RoomType type, Space space, Long ownerId, int maxMembers) {
         this.name = name; this.type = type; this.space = space; this.ownerId = ownerId;
-        this.maxMembers = maxMembers; this.inviteCode = UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase();
+        this.maxMembers = maxMembers; rotateInviteCode();
     }
     public Long getId() { return id; }
     public String getName() { return name; }
@@ -42,4 +42,12 @@ public class StudyRoom {
     public String getInviteCode() { return inviteCode; }
     public boolean isActive() { return active; }
     public void addMember() { memberCount++; }
+    public void removeMember() { memberCount = Math.max(1, memberCount - 1); }
+    public void close() { active = false; }
+    public void update(String name, RoomType type, int maxMembers, Space space) {
+        this.name = name; this.type = type; this.maxMembers = maxMembers; this.space = space;
+    }
+    public void rotateInviteCode() {
+        inviteCode = UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
+    }
 }

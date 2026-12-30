@@ -88,6 +88,15 @@ export default function App() {
     setAuthMode('');
   }
 
+  function updateUser(user) {
+    setSession(current => {
+      if (!current) return current;
+      const next = { ...current, user };
+      localStorage.setItem('vs-user', JSON.stringify(user));
+      return next;
+    });
+  }
+
   async function handleLogout() {
     try {
       if (session?.refreshToken) await authApi.logout({ refreshToken: session.refreshToken });
@@ -127,6 +136,7 @@ export default function App() {
     onOpenAuth={setAuthMode}
     onOpenAdmin={openAdmin}
     onLogout={handleLogout}
+    onUpdateUser={updateUser}
     authDialog={adminAccessDialog || (effectiveAuthMode ? <AuthDialog mode={effectiveAuthMode} adminLogin={adminRoute} onModeChange={setAuthMode} onClose={goHome} onLogin={handleLogin} /> : null)}
   />;
 }

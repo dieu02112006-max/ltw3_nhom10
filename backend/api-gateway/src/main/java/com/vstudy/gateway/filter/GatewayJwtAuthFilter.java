@@ -38,6 +38,11 @@ public class GatewayJwtAuthFilter implements GlobalFilter, Ordered {
             return chain.filter(withUserIdRemoved(exchange));
         }
 
+        if (org.springframework.http.HttpMethod.GET.equals(exchange.getRequest().getMethod())
+                && ("/api/spaces".equals(path) || "/api/spaces/categories".equals(path) || "/api/music".equals(path))) {
+            return chain.filter(withUserIdRemoved(exchange));
+        }
+
         if (!isProtected(path)) {
             return chain.filter(withUserIdRemoved(exchange));
         }

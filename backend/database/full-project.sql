@@ -1,6 +1,8 @@
 -- Canonical database schema for Virtual Study Space.
 -- Seeds only the original audio assets bundled with the frontend, not fabricated user records.
 
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS ltw3_nhom10 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE IF NOT EXISTS realtime_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
