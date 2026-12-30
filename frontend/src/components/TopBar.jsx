@@ -7,6 +7,7 @@ export default function TopBar({
   onOpenAuth,
   onOpenAdmin,
   onLogout,
+  onOpenProfile,
   focusMode,
   onToggleFocusMode,
 }) {
@@ -56,8 +57,8 @@ export default function TopBar({
 
         <button
           className="profile-button"
-          onClick={() => session ? onLogout() : onOpenAuth('login')}
-          aria-label={session ? 'Đăng xuất' : 'Đăng nhập'}
+          onClick={() => session ? onOpenProfile() : onOpenAuth('login')}
+          aria-label={session ? 'Hồ sơ cá nhân' : 'Đăng nhập'}
         >
           ♙⌄
         </button>

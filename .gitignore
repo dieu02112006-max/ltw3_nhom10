@@ -1,4 +1,5 @@
 .env
+.migration-backups/
 node_modules/
 dist/
 target/

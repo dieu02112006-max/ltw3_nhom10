@@ -11,6 +11,7 @@ export default function RoomModal({
   createdRoom,
   spaces,
   onClose,
+  onEnterRoom,
   onCreateRoom,
   onJoinRoom,
   onInviteCodeChange,
@@ -79,7 +80,7 @@ export default function RoomModal({
             <label>Mã mời</label>
             <div className="room-invite-code"><strong>{createdRoom.inviteCode}</strong><button type="button" onClick={copyInviteCode}>{copied ? 'Đã sao chép ✓' : 'Sao chép'}</button></div>
             {copyError && <small className="room-copy-error">Không sao chép tự động được. Bạn có thể chọn và sao chép mã phía trên.</small>}
-            <button className="modal-submit" type="button" onClick={onClose}>Hoàn tất</button>
+            <button className="modal-submit" type="button" onClick={() => onEnterRoom(createdRoom)}>Vào phòng học</button>
           </div>
         ) : isCreating ? (
           <form onSubmit={onCreateRoom}>

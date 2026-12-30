@@ -17,4 +17,5 @@ public class RoomMember {
     private Instant joinedAt = Instant.now();
     protected RoomMember() {}
     public RoomMember(StudyRoom room, Long userId) { this.room = room; this.userId = userId; }
+    public StudyRoom getRoom() { return room; }
 }
