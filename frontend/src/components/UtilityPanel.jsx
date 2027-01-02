@@ -23,6 +23,7 @@ export default function UtilityPanel({
   onOpenInvite,
   onOpenProfile,
   onSelectTool,
+  onFocusTask,
   onToggleFullscreen,
   fullscreen,
 }) {
@@ -55,7 +56,7 @@ export default function UtilityPanel({
           <RoomList rooms={roomResults} onJoin={onJoinRoom} />
         </>
       ) : activeTool === 'tasks' || activeTool === 'notes' ? (
-        <ToolItems activeTool={activeTool} items={toolItems} session={session} onOpenAuth={onOpenAuth} />
+        <ToolItems activeTool={activeTool} items={toolItems} session={session} onOpenAuth={onOpenAuth} onFocusTask={onFocusTask} />
       ) : activeTool === 'sounds' ? (
         <SoundPanel />
       ) : activeTool === 'timer' ? (
@@ -74,7 +75,7 @@ export default function UtilityPanel({
   );
 }
 
-function ToolItems({ activeTool, items, session, onOpenAuth }) {
+function ToolItems({ activeTool, items, session, onOpenAuth, onFocusTask }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -84,7 +85,7 @@ function ToolItems({ activeTool, items, session, onOpenAuth }) {
   const [editTitle, setEditTitle] = useState('');
   const [editBody, setEditBody] = useState('');
   const [editDueDate, setEditDueDate] = useState('');
-  const [taskFilter, setTaskFilter] = useState('OPEN');
+  const [taskFilter, setTaskFilter] = useState('ALL');
   const [taskSearch, setTaskSearch] = useState('');
   const isTasks = activeTool === 'tasks';
   const api = isTasks ? taskApi : noteApi;
@@ -195,6 +196,7 @@ function ToolItems({ activeTool, items, session, onOpenAuth }) {
             {editingId === item.id ? <form className="tool-edit-form" onSubmit={(event) => saveEdit(event, item)}><input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} aria-label="Tiêu đề" required maxLength={200} />{isTasks ? <><input value={editBody} onChange={(event) => setEditBody(event.target.value)} aria-label="Mô tả công việc" /><label className="task-edit-deadline">Thời hạn<input type="datetime-local" value={editDueDate} onChange={(event) => setEditDueDate(event.target.value)} aria-label="Thời hạn công việc" /></label>{editDueDate && <button type="button" className="task-clear-deadline" onClick={() => setEditDueDate('')}>Bỏ thời hạn</button>}</> : <textarea value={editBody} onChange={(event) => setEditBody(event.target.value)} aria-label="Nội dung ghi chú" required />}<div><button type="submit">Lưu</button><button type="button" onClick={() => setEditingId(null)}>Hủy</button></div></form> : <>
             {isTasks && <button className="tool-item-check" onClick={() => changeRecord(item, { status: item.status === 'DONE' ? 'TODO' : 'DONE' })} aria-label={item.status === 'DONE' ? 'Mở lại công việc' : 'Hoàn thành công việc'}>{item.status === 'DONE' ? '✓' : '○'}</button>}
             <span className="tool-item-copy"><strong>{item.title ?? 'Chưa có tiêu đề'}</strong>{item.description && <small>{item.description}</small>}{isTasks && item.dueDate && <small className={`task-deadline ${item.status !== 'DONE' && new Date(item.dueDate).getTime() < Date.now() ? 'task-deadline-overdue' : ''}`}>{item.status !== 'DONE' && new Date(item.dueDate).getTime() < Date.now() ? 'Quá hạn · ' : ''}{formatTaskDeadline(item.dueDate)}</small>}{isTasks && !item.dueDate && <small className="task-deadline task-deadline-none">Chưa đặt thời hạn</small>}{!isTasks && !item.description && <small>{item.content ?? ''}</small>}</span>
+            {isTasks && item.status !== 'DONE' && <button className="tool-item-focus" onClick={() => onFocusTask(item)} aria-label={`Tập trung vào ${item.title}`} title="Tập trung vào công việc này">◴</button>}
             <button className="tool-item-edit" onClick={() => beginEdit(item)} aria-label={isTasks ? 'Sửa công việc' : 'Sửa ghi chú'}>✎</button>
             <button className="tool-item-delete" onClick={() => deleteRecord(item)} aria-label={isTasks ? 'Xóa công việc' : 'Xóa ghi chú'}>×</button>
             </>}

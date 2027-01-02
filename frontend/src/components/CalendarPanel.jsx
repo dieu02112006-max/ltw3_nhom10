@@ -12,6 +12,8 @@ function formatDate(date) {
 export default function CalendarPanel({ session, onOpenAuth }) {
   const today = useMemo(() => new Date(), []);
   const [weekOffset, setWeekOffset] = useState(0);
+  const [monthOffset, setMonthOffset] = useState(0);
+  const [calendarView, setCalendarView] = useState('week');
   const [selectedDate, setSelectedDate] = useState(formatDate(today));
   const [tasks, setTasks] = useState([]);
   const [newEvent, setNewEvent] = useState('');
@@ -27,6 +29,16 @@ export default function CalendarPanel({ session, onOpenAuth }) {
       return date;
     });
   }, [today, weekOffset]);
+  const monthDays = useMemo(() => {
+    const monthStart = new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
+    const firstVisibleDate = new Date(monthStart);
+    firstVisibleDate.setDate(1 - ((monthStart.getDay() + 6) % 7));
+    return Array.from({ length: 42 }, (_, index) => {
+      const date = new Date(firstVisibleDate);
+      date.setDate(firstVisibleDate.getDate() + index);
+      return date;
+    });
+  }, [today, monthOffset]);
 
   async function loadTasks() {
     if (!session) { setTasks([]); setLoading(false); return; }
@@ -69,35 +81,97 @@ export default function CalendarPanel({ session, onOpenAuth }) {
     catch { setError('Không xóa được công việc.'); }
   }
 
-  function shiftWeek(offset) {
+  function shiftPeriod(offset) {
+    if (calendarView === 'month') {
+      const selected = new Date(`${selectedDate}T12:00:00`);
+      const nextMonth = new Date(today.getFullYear(), today.getMonth() + monthOffset + offset, 1);
+      const day = Math.min(selected.getDate(), new Date(nextMonth.getFullYear(), nextMonth.getMonth() + 1, 0).getDate());
+      const nextDate = new Date(nextMonth.getFullYear(), nextMonth.getMonth(), day);
+      setMonthOffset((value) => value + offset);
+      setWeekOffset(getWeekOffset(nextDate));
+      setSelectedDate(formatDate(nextDate));
+      return;
+    }
     const nextOffset = weekOffset + offset;
     const nextDate = new Date(today);
     nextDate.setDate(today.getDate() - ((today.getDay() + 6) % 7) + nextOffset * 7);
     setWeekOffset((value) => value + offset);
+    setMonthOffset(getMonthOffset(nextDate));
     setSelectedDate(formatDate(nextDate));
+  }
+
+  function selectCalendarDate(date) {
+    setSelectedDate(formatDate(date));
+    setWeekOffset(getWeekOffset(date));
+    setMonthOffset(getMonthOffset(date));
+  }
+
+  function changeCalendarView(view) {
+    const selected = new Date(`${selectedDate}T12:00:00`);
+    setCalendarView(view);
+    setWeekOffset(getWeekOffset(selected));
+    setMonthOffset(getMonthOffset(selected));
+  }
+
+  function startOfWeek(date) {
+    const start = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+    return start;
+  }
+
+  function getWeekOffset(date) {
+    return Math.round((startOfWeek(date).getTime() - startOfWeek(today).getTime()) / (7 * 24 * 60 * 60 * 1000));
+  }
+
+  function getMonthOffset(date) {
+    return (date.getFullYear() - today.getFullYear()) * 12 + date.getMonth() - today.getMonth();
   }
 
   const monthFormatter = new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' });
   const weekLabel = monthFormatter.format(weekDays[0]) === monthFormatter.format(weekDays[6])
     ? monthFormatter.format(weekDays[0])
     : `${monthFormatter.format(weekDays[0])} – ${monthFormatter.format(weekDays[6])}`;
+  const periodLabel = calendarView === 'month' ? monthFormatter.format(monthDays[15]) : weekLabel;
+  const weekdayLabels = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(2024, 0, 1 + index);
+    return new Intl.DateTimeFormat('vi-VN', { weekday: 'short' }).format(date);
+  });
 
   return (
     <div className="calendar-panel-content">
       <div className="calendar-month-row">
-        <div><span className="calendar-eyebrow">Lịch tuần</span><strong>{weekLabel}</strong></div>
-        <div className="calendar-nav"><button onClick={() => shiftWeek(-1)} aria-label="Tuần trước">‹</button><button onClick={() => { setWeekOffset(0); setSelectedDate(formatDate(today)); }}>Hôm nay</button><button onClick={() => shiftWeek(1)} aria-label="Tuần sau">›</button><button onClick={loadTasks} aria-label="Làm mới lịch" title="Làm mới lịch" disabled={loading}>↻</button></div>
+        <div><span className="calendar-eyebrow">{calendarView === 'week' ? 'Lịch tuần' : 'Lịch tháng'}</span><strong>{periodLabel}</strong></div>
+        <div className="calendar-month-actions">
+          <div className="calendar-view-toggle" aria-label="Chế độ xem lịch">
+            <button className={calendarView === 'week' ? 'calendar-view-active' : ''} onClick={() => changeCalendarView('week')}>Tuần</button>
+            <button className={calendarView === 'month' ? 'calendar-view-active' : ''} onClick={() => changeCalendarView('month')}>Tháng</button>
+          </div>
+          <div className="calendar-nav"><button onClick={() => shiftPeriod(-1)} aria-label={calendarView === 'week' ? 'Tuần trước' : 'Tháng trước'}>‹</button><button onClick={() => { setWeekOffset(0); setMonthOffset(0); setSelectedDate(formatDate(today)); }}>Hôm nay</button><button onClick={() => shiftPeriod(1)} aria-label={calendarView === 'week' ? 'Tuần sau' : 'Tháng sau'}>›</button><button onClick={loadTasks} aria-label="Làm mới lịch" title="Làm mới lịch" disabled={loading}>↻</button></div>
+        </div>
       </div>
 
-      <div className="calendar-week-strip">
-        {weekDays.map((date) => {
-          const dateKey = formatDate(date);
-          const hasEvents = tasks.some((task) => task.dueDate?.slice(0, 10) === dateKey);
-          return <button key={dateKey} className={`calendar-day ${selectedDate === dateKey ? 'calendar-day-active' : ''}`} onClick={() => setSelectedDate(dateKey)}>
-            <span>{new Intl.DateTimeFormat('vi-VN', { weekday: 'short' }).format(date)}</span><strong>{date.getDate()}</strong>{hasEvents && <i />}
-          </button>;
-        })}
-      </div>
+      {calendarView === 'week' ? (
+        <div className="calendar-week-strip">
+          {weekDays.map((date) => {
+            const dateKey = formatDate(date);
+            const hasEvents = tasks.some((task) => task.dueDate?.slice(0, 10) === dateKey);
+            return <button key={dateKey} className={`calendar-day ${selectedDate === dateKey ? 'calendar-day-active' : ''}`} onClick={() => selectCalendarDate(date)}>
+              <span>{new Intl.DateTimeFormat('vi-VN', { weekday: 'short' }).format(date)}</span><strong>{date.getDate()}</strong>{hasEvents && <i />}
+            </button>;
+          })}
+        </div>
+      ) : (
+        <div className="calendar-month-grid">
+          {weekdayLabels.map((label, index) => <span className="calendar-month-weekday" key={`${label}-${index}`}>{label}</span>)}
+          {monthDays.map((date) => {
+            const dateKey = formatDate(date);
+            const hasEvents = tasks.some((task) => task.dueDate?.slice(0, 10) === dateKey);
+            return <button key={dateKey} className={`calendar-day calendar-month-day ${date.getMonth() !== monthDays[15].getMonth() ? 'calendar-day-outside' : ''} ${selectedDate === dateKey ? 'calendar-day-active' : ''} ${dateKey === formatDate(today) ? 'calendar-day-today' : ''}`} onClick={() => selectCalendarDate(date)} aria-label={new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }).format(date)}>
+              <strong>{date.getDate()}</strong>{hasEvents && <i />}
+            </button>;
+          })}
+        </div>
+      )}
 
       <div className="calendar-agenda-heading"><strong>{selectedDate === formatDate(today) ? 'Hôm nay' : new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${selectedDate}T12:00:00`))}</strong><span>{dayEvents.filter((task) => task.status !== 'DONE').length} còn lại · {dayEvents.length} việc</span></div>
       {error && <div className="calendar-empty" role="alert">{error}</div>}

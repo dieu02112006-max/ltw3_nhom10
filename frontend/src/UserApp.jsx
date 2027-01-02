@@ -35,6 +35,7 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
   const [currentRoom, setCurrentRoom] = useState(null);
   const [roomMinimized, setRoomMinimized] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [focusTask, setFocusTask] = useState(null);
 
   useEffect(() => {
     if (!session) {
@@ -78,6 +79,12 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
     [notify],
   );
   const timer = usePomodoroTimer(handleTimerComplete, Boolean(session));
+
+  const focusOnTask = (task) => {
+    setFocusTask({ id: task.id, title: task.title });
+    if (timer.mode !== 'Pomodoro') timer.selectMode('Pomodoro');
+    setActiveTool('timer');
+  };
 
   const visibleSpaces = useMemo(() => {
     const source = panelTab === 'Favorites' ? favorites : spaces;
@@ -322,6 +329,7 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
           onOpenInvite={() => openJoinModal()}
           onOpenProfile={() => session ? setProfileOpen(true) : onOpenAuth('login')}
           onSelectTool={selectTool}
+          onFocusTask={focusOnTask}
           onToggleFullscreen={toggleFullscreen}
           fullscreen={fullscreen}
         />
@@ -334,6 +342,11 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
         isStarting={timer.isStarting}
         syncError={timer.syncError}
         onRetrySync={timer.retrySync}
+        autoCycle={timer.autoCycle}
+        focusRounds={timer.focusRounds}
+        onToggleAutoCycle={timer.toggleAutoCycle}
+        focusTask={focusTask}
+        onClearFocusTask={() => setFocusTask(null)}
         onReset={timer.reset}
         onSelectMode={timer.selectMode}
         onStartOrPause={timer.startOrPause}

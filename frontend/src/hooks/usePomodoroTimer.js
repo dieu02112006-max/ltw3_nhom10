@@ -22,6 +22,8 @@ export function usePomodoroTimer(onComplete, authenticated = false) {
   const [isRunning, setIsRunning] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [syncError, setSyncError] = useState('');
+  const [autoCycle, setAutoCycle] = useState(false);
+  const [focusRounds, setFocusRounds] = useState(0);
   const activeSession = useRef(null);
   const completedSession = useRef(null);
   const startPending = useRef(false);
@@ -61,16 +63,30 @@ export function usePomodoroTimer(onComplete, authenticated = false) {
       completedSession.current = sessionId;
       pomodoroApi.complete(sessionId)
         .then(() => {
-          if (activeSession.current === sessionId) activeSession.current = null;
+          if (activeSession.current !== sessionId) return;
+          activeSession.current = null;
           setSyncError('');
         })
         .catch(() => {
+          if (activeSession.current !== sessionId) return;
           completedSession.current = null;
           setSyncError('Phiên đã kết thúc nhưng chưa đồng bộ được. Bạn có thể thử lưu lại.');
         });
     }
+    if (mode === 'Pomodoro') {
+      const nextRound = (focusRounds + 1) % 4;
+      setFocusRounds(nextRound);
+      if (autoCycle) {
+        const nextMode = nextRound === 0 ? 'Long Break' : 'Short Break';
+        setMode(nextMode);
+        setSeconds(lengths[nextMode]);
+      }
+    } else if (autoCycle) {
+      setMode('Pomodoro');
+      setSeconds(lengths.Pomodoro);
+    }
     onComplete(mode);
-  }, [isRunning, mode, onComplete, seconds]);
+  }, [autoCycle, focusRounds, isRunning, lengths, mode, onComplete, seconds]);
 
   const selectMode = (nextMode) => {
     setIsRunning(false);
@@ -120,6 +136,8 @@ export function usePomodoroTimer(onComplete, authenticated = false) {
     }
   };
 
+  const toggleAutoCycle = () => setAutoCycle((enabled) => !enabled);
+
   const saveSettings = async (focusMinutes, breakMinutes) => {
     const next = { Pomodoro: focusMinutes * 60, 'Short Break': breakMinutes * 60, 'Long Break': 15 * 60 };
     if (authenticated) await pomodoroApi.saveSettings({ focusMinutes, breakMinutes });
@@ -135,6 +153,9 @@ export function usePomodoroTimer(onComplete, authenticated = false) {
     isStarting,
     syncError,
     retrySync,
+    autoCycle,
+    focusRounds,
+    toggleAutoCycle,
     selectMode,
     startOrPause,
     reset,

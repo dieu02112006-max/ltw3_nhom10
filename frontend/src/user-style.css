@@ -2780,3 +2780,161 @@
   .lifeat-shell .timer-modes { margin: 0 2px; }
   .lifeat-shell .timer-modes button { min-width: 0; padding: 0 7px; font-size: 10px; }
 }
+.lifeat-shell .calendar-month-row {
+  display: grid;
+  gap: 10px;
+}
+.lifeat-shell .calendar-month-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lifeat-shell .calendar-view-toggle {
+  display: flex;
+  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 9px;
+  background: rgba(9, 11, 14, .30);
+}
+.lifeat-shell .calendar-view-toggle button {
+  min-width: 42px;
+  height: 25px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #929da6;
+  font-size: 10px;
+  cursor: pointer;
+}
+.lifeat-shell .calendar-view-toggle button.calendar-view-active {
+  background: rgba(225, 197, 160, .15);
+  color: #ead5b6;
+  box-shadow: inset 0 0 0 1px rgba(225, 197, 160, .10);
+}
+.lifeat-shell .calendar-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 13px 0 15px;
+}
+.lifeat-shell .calendar-month-weekday {
+  padding: 3px 0 5px;
+  color: #8f9aa3;
+  font-size: 9px;
+  text-align: center;
+  text-transform: uppercase;
+}
+.lifeat-shell .calendar-month-day {
+  min-height: 37px;
+  justify-content: center;
+  gap: 0;
+  padding: 3px 1px 5px;
+  border-radius: 9px;
+}
+.lifeat-shell .calendar-month-day strong {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+}
+.lifeat-shell .calendar-month-day.calendar-day-outside {
+  background: transparent;
+  border-color: transparent;
+  opacity: .38;
+}
+.lifeat-shell .calendar-month-day.calendar-day-today:not(.calendar-day-active) {
+  border-color: rgba(225, 197, 160, .25);
+}
+.lifeat-shell .calendar-month-day i {
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  background: #e4c69b;
+}
+.lifeat-shell .tool-item-focus {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(225, 197, 160, .14);
+  border-radius: 8px;
+  background: rgba(225, 197, 160, .06);
+  color: #d8bf9d;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background .16s ease, transform .16s ease;
+}
+.lifeat-shell .tool-item-focus:hover {
+  transform: translateY(-1px);
+  background: rgba(225, 197, 160, .16);
+}
+.lifeat-shell .timer-profile {
+  min-width: 0;
+  flex: 1;
+}
+.lifeat-shell .timer-profile > span:last-child {
+  min-width: 0;
+  max-width: 245px;
+}
+.lifeat-shell .timer-profile strong {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lifeat-shell .timer-clear-task {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .04);
+  color: #b8c0c7;
+  font-size: 17px;
+  cursor: pointer;
+}
+.lifeat-shell .timer-clear-task:hover {
+  background: rgba(255, 255, 255, .09);
+  color: #fff;
+}
+.lifeat-shell .timer-cycle-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 25px;
+  padding: 3px 13px 0;
+}
+.lifeat-shell .timer-cycle-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #929da6;
+  font-size: 10px;
+  cursor: pointer;
+}
+.lifeat-shell .timer-cycle-controls button span {
+  color: #b3a18a;
+  font-size: 13px;
+}
+.lifeat-shell .timer-cycle-controls button.timer-auto-active {
+  border-color: rgba(157, 193, 166, .16);
+  background: rgba(157, 193, 166, .08);
+  color: #bad0bd;
+}
+.lifeat-shell .timer-cycle-controls small {
+  color: #7f8a93;
+  font-size: 9px;
+  letter-spacing: .2px;
+}
+@media (max-width: 480px) {
+  .lifeat-shell .calendar-month-actions { gap: 5px; }
+  .lifeat-shell .calendar-nav { gap: 2px; }
+  .lifeat-shell .calendar-nav button { padding: 0 5px; }
+  .lifeat-shell .calendar-view-toggle button { min-width: 36px; }
+  .lifeat-shell .timer-profile > span:last-child { max-width: 165px; }
+}

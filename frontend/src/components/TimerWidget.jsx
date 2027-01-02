@@ -10,6 +10,11 @@ export default function TimerWidget({
   isStarting = false,
   syncError = '',
   onRetrySync,
+  autoCycle = false,
+  focusRounds = 0,
+  onToggleAutoCycle,
+  focusTask,
+  onClearFocusTask,
   onReset,
   onSelectMode,
   onStartOrPause,
@@ -37,11 +42,12 @@ export default function TimerWidget({
         <button className="timer-profile">
           <span className="timer-profile-dot" />
           <span>
-            <small>Phiên tập trung</small>
-            <strong>{isRunning ? 'Đang chạy' : 'Sẵn sàng'}</strong>
+            <small>{focusTask ? 'ĐANG TẬP TRUNG VÀO' : 'PHIÊN TẬP TRUNG'}</small>
+            <strong>{focusTask?.title ?? (isRunning ? 'Đang chạy' : 'Sẵn sàng')}</strong>
           </span>
         </button>
 
+        {focusTask && <button className="timer-clear-task" onClick={onClearFocusTask} aria-label="Bỏ công việc khỏi phiên tập trung" title="Bỏ công việc">×</button>}
         <button className="timer-settings" title="Timer settings" aria-expanded={settingsOpen} onClick={() => { setSettingsOpen((open) => !open); setSettingsMessage(''); }}>
           ⚙
         </button>
@@ -80,6 +86,13 @@ export default function TimerWidget({
             {timerMode === 'Pomodoro' ? 'Tập trung' : timerMode === 'Short Break' ? 'Nghỉ ngắn' : 'Nghỉ dài'}
           </button>
         ))}
+      </div>
+
+      <div className="timer-cycle-controls">
+        <button className={autoCycle ? 'timer-auto-active' : ''} onClick={onToggleAutoCycle} aria-pressed={autoCycle} title="Tự chuyển giữa 4 phiên tập trung, nghỉ ngắn và nghỉ dài">
+          <span>↻</span> Tự động {autoCycle ? 'bật' : 'tắt'}
+        </button>
+        <small>{focusRounds}/4 phiên tập trung</small>
       </div>
 
       <div className="timer-progress">
