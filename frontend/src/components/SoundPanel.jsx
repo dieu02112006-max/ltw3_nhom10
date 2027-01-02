@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { getSoundscapeState, setLayerVolume, setSoundscapeVolume, soundPresets, stopSoundscape, toggleSoundscape } from './soundscape';
+import { useEffect, useState } from 'react';
+import { getSoundscapeState, setLayerVolume, setSoundscapeVolume, soundPresets, stopSoundscape, subscribeSoundscape } from './soundscape';
 
 export default function SoundPanel() {
   const initial = getSoundscapeState();
@@ -10,20 +10,24 @@ export default function SoundPanel() {
   const [lastMasterVolume, setLastMasterVolume] = useState(initial.masterVolume || 35);
   const [error, setError] = useState('');
 
-  async function toggleSound(soundId) {
-    setError('');
-    try {
-      const next = await toggleSoundscape(soundId);
+  useEffect(() => {
+    return subscribeSoundscape(() => {
+      const next = getSoundscapeState();
       setActiveIds(next.activeIds);
+      setMasterVolume(next.masterVolume);
       setLayerVolumes(next.layerVolumes);
-      if (next.layerVolumes[soundId] > 0) setLastVolumes((current) => ({ ...current, [soundId]: next.layerVolumes[soundId] }));
-    } catch (playError) {
-      setError(playError.message || 'Không phát được âm thanh trên trình duyệt này.');
-    }
-  }
+    });
+  }, []);
 
   function changeLayerVolume(soundId, value) {
-    const volume = setLayerVolume(soundId, value);
+    setError('');
+    if (Number(value) > 0 && masterVolume === 0) changeMaster(lastMasterVolume || 35);
+    const volume = setLayerVolume(soundId, value, () => {
+      setError('Không tải hoặc phát được âm thanh. Vui lòng thử lại.');
+      const next = getSoundscapeState();
+      setActiveIds(next.activeIds);
+      setLayerVolumes(next.layerVolumes);
+    });
     const next = getSoundscapeState();
     setLayerVolumes(next.layerVolumes);
     setActiveIds(next.activeIds);
@@ -40,8 +44,11 @@ export default function SoundPanel() {
   }
 
   async function stopAll() {
+    if (masterVolume > 0) setLastMasterVolume(masterVolume);
     const next = await stopSoundscape();
     setActiveIds(next.activeIds);
+    setLayerVolumes(next.layerVolumes);
+    setMasterVolume(next.masterVolume);
   }
 
   function toggleMaster() {

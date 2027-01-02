@@ -18,13 +18,13 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
   const [activeTool, setActiveTool] = useState('spaces');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
-  const [panelTab, setPanelTab] = useState('Videos');
+  const [panelTab, setPanelTab] = useState('Images');
   const [chatOpen, setChatOpen] = useState(false);
   const [modal, setModal] = useState('');
   const [notice, setNotice] = useState('');
   const [fullscreen, setFullscreen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
-  const [sceneMotion, setSceneMotion] = useState(true);
+  const [sceneMotion, setSceneMotion] = useState(false);
   const [roomName, setRoomName] = useState('');
   const [roomType, setRoomType] = useState('PUBLIC');
   const [roomSpaceId, setRoomSpaceId] = useState('');
@@ -53,6 +53,7 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
     activeSpace,
     categories,
     favoriteIds,
+    pendingFavoriteIds,
     favorites,
     loading,
     rooms,
@@ -79,8 +80,14 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
   const visibleSpaces = useMemo(() => {
     const source = panelTab === 'Favorites' ? favorites : spaces;
     const searchTerm = search.trim().toLocaleLowerCase('vi');
+    const seen = new Set();
 
     return source.filter((space) => {
+      const media = panelTab === 'Videos' ? space.videoUrl : panelTab === 'Images' ? space.imageUrl : space.imageUrl || space.videoUrl;
+      if (!media || media.startsWith('/assets/scenes/')) return false;
+      const key = `${space.name.trim().toLocaleLowerCase('vi')}|${media}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
       const matchesCategory = category === 'All' || space.category === category;
       const text = `${space.name} ${space.category} ${space.description ?? ''}`
         .toLocaleLowerCase('vi');
@@ -88,6 +95,25 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
       return matchesCategory && text.includes(searchTerm);
     });
   }, [category, favorites, panelTab, search, spaces]);
+
+  const selectSpace = (space) => {
+    setActiveSpace(space);
+    setSceneMotion(panelTab !== 'Images' && Boolean(space.videoUrl));
+  };
+
+  const changeSpaceTab = (tab) => {
+    setPanelTab(tab);
+    setCategory('All');
+    setSearch('');
+    const candidates = tab === 'Favorites' ? favorites : spaces;
+    const available = space => tab === 'Videos' ? space.videoUrl : tab === 'Images' ? space.imageUrl : space.imageUrl || space.videoUrl;
+    const next = candidates.find(space => space.id === activeSpace?.id && available(space) && !available(space).startsWith('/assets/scenes/'))
+      ?? candidates.find(space => available(space) && !available(space).startsWith('/assets/scenes/'));
+    if (next) {
+      setActiveSpace(next);
+    }
+    setSceneMotion(tab !== 'Images' && Boolean(next?.videoUrl));
+  };
 
   const selectTool = (tool) => {
     setActiveTool(tool);
@@ -238,7 +264,7 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
   return (
     <main
       className={`lifeat-shell scene-category-${activeSpace?.category ?? 'default'} ${focusMode ? 'focus-mode' : ''} ${sceneMotion ? 'scene-motion-enabled' : ''}`}
-      style={{ '--scene-image': `url("${getSpacePhoto(activeSpace, 1800)}")` }}
+      style={{ '--scene-image': getSpacePhoto(activeSpace, 1800) ? `url("${getSpacePhoto(activeSpace, 1800)}")` : 'none' }}
     >
       <div className="scene-visual" key={activeSpace?.id ?? 'default'} aria-hidden="true">
         {sceneMotion && activeSpace?.videoUrl && <video autoPlay muted loop playsInline poster={getSpacePhoto(activeSpace, 1800)} src={activeSpace.videoUrl} />}
@@ -249,14 +275,11 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
         fullscreen={fullscreen}
         focusMode={focusMode}
         onToggleFocusMode={() => setFocusMode((value) => !value)}
-        onOpenInvite={() => openJoinModal()}
-        onSelectTool={selectTool}
         onToggleFullscreen={toggleFullscreen}
         session={session}
         onOpenAuth={onOpenAuth}
         onOpenAdmin={onOpenAdmin}
         onLogout={onLogout}
-        onOpenProfile={() => setProfileOpen(true)}
       />
 
       <ToolRail activeTool={activeTool} onSelectTool={selectTool} />
@@ -266,6 +289,7 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
           activeSpace={activeSpace}
           categories={categories}
           favoriteIds={favoriteIds}
+          pendingFavoriteIds={pendingFavoriteIds}
           loading={loading}
           panelTab={panelTab}
           search={search}
@@ -273,8 +297,8 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
           selectedCategory={category}
           onClose={() => setActiveTool('')}
           onSelectCategory={setCategory}
-          onSelectSpace={setActiveSpace}
-          onSetPanelTab={(tab) => { setPanelTab(tab); if (tab === 'Videos') setSceneMotion(true); if (tab === 'Images') setSceneMotion(false); }}
+          onSelectSpace={selectSpace}
+          onSetPanelTab={changeSpaceTab}
           onSearch={setSearch}
           onToggleFavorite={handleFavorite}
           onToast={notify}
@@ -293,6 +317,8 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
           onCreateRoom={openCreateModal}
           onJoinRoom={enterRoom}
           onJoinCode={() => openJoinModal()}
+          onOpenInvite={() => openJoinModal()}
+          onOpenProfile={() => session ? setProfileOpen(true) : onOpenAuth('login')}
           onSelectTool={selectTool}
           onToggleFullscreen={toggleFullscreen}
           fullscreen={fullscreen}

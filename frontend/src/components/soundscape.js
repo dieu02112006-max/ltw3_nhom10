@@ -5,10 +5,10 @@ export const soundPresets = [
   { id: 'cafe', name: 'Quán cà phê', category: 'Places', detail: 'Âm thanh nền ấm áp, nhẹ nhàng', icon: '☕', mode: 'cafe', color: 'amber' },
   { id: 'forest', name: 'Rừng buổi sớm', category: 'Nature', detail: 'Gió nhẹ và tiếng chim xa', icon: '♧', mode: 'forest', color: 'green' },
   { id: 'fireplace', name: 'Fireplace', category: 'Places', detail: 'Lửa tí tách', icon: '🔥', mode: 'fireplace', color: 'amber' },
-  { id: 'lava', name: 'Lava', category: 'Nature', detail: 'Âm trầm chuyển động chậm', icon: '🌋', mode: 'lava', color: 'amber' },
+  { id: 'lava', name: 'Lava', category: 'Nature', detail: 'Âm trầm vọng từ xa', icon: '🌋', mode: 'lava', color: 'amber' },
   { id: 'ocean', name: 'Sóng biển', category: 'Nature', detail: 'Nhịp sóng chậm rãi bên bờ', icon: '≈', mode: 'ocean', color: 'teal' },
   { id: 'keyboard', name: 'Keyboard Typing', category: 'Places', detail: 'Tiếng gõ bàn phím', icon: '⌨️', mode: 'keyboard', color: 'lavender' },
-  { id: 'design-lab', name: 'Design Lab', category: 'Places', detail: 'Âm nền không gian làm việc', icon: '🎨', mode: 'design', color: 'lavender' },
+  { id: 'design-lab', name: 'Design Lab', category: 'Places', detail: 'Âm nền phòng trưng bày', icon: '🎨', mode: 'design', color: 'lavender' },
   { id: 'office', name: 'Office', category: 'Places', detail: 'Tiếng văn phòng nhỏ nhẹ', icon: '🏢', mode: 'office', color: 'blue' },
   { id: 'cat-purr', name: 'Cat Purr', category: 'Nature', detail: 'Tiếng rừ rừ êm dịu', icon: '🐈', mode: 'purr', color: 'amber' },
   { id: 'wind-chimes', name: 'Wind Chimes', category: 'Nature', detail: 'Chuông gió trong gió nhẹ', icon: '🎐', mode: 'chimes', color: 'teal' },
@@ -79,11 +79,63 @@ function stopLayer(id) {
   layers.delete(id);
 }
 
+const recordedSounds = new Set([
+  'rain', 'cafe', 'forest', 'fireplace', 'ocean', 'keyboard',
+  'design-lab', 'office', 'cat-purr', 'wind-chimes', 'lava',
+]);
+
+const decodedSounds = new Map();
+
+function notifySoundscape() {
+  window.dispatchEvent(new Event('vs-soundscape-change'));
+}
+
+export function subscribeSoundscape(listener) {
+  window.addEventListener('vs-soundscape-change', listener);
+  return () => window.removeEventListener('vs-soundscape-change', listener);
+}
+
+function loadRecordedSound(ctx, id) {
+  if (decodedSounds.has(id)) return decodedSounds.get(id);
+  const file = '/audio/soundboard-' + id + '.mp3';
+  const loading = (async () => {
+    const response = await fetch(file);
+    if (!response.ok) throw new Error('Không tải được âm thanh ' + id + '.');
+    return response.arrayBuffer();
+  })()
+    .then((bytes) => ctx.decodeAudioData(bytes))
+    .then((buffer) => {
+      let sum = 0;
+      let peak = 0;
+      let count = 0;
+      for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+        const samples = buffer.getChannelData(channel);
+        for (let index = 0; index < samples.length; index += 8) {
+          const sample = samples[index];
+          sum += sample * sample;
+          peak = Math.max(peak, Math.abs(sample));
+          count += 1;
+        }
+      }
+      const rms = Math.sqrt(sum / Math.max(1, count));
+      const gain = rms > 0 ? Math.min(16, 0.12 / rms, 2.85 / Math.max(peak, 0.001)) : 1;
+      return { buffer, gain };
+    })
+    .catch((error) => {
+      decodedSounds.delete(id);
+      throw error;
+    });
+  decodedSounds.set(id, loading);
+  // Keep a small cache because decoded recordings can be large.
+  if (decodedSounds.size > 3) decodedSounds.delete(decodedSounds.keys().next().value);
+  return loading;
+}
+
 function startLayer(preset) {
   const ctx = ensureAudio();
   const bus = ctx.createGain();
   const storedVolume = Number(layerVolumes[preset.id]);
-  const savedLayerVolume = layerVolumes[preset.id] === undefined || !Number.isFinite(storedVolume) || storedVolume <= 0
+  const savedLayerVolume = !Number.isFinite(storedVolume) || storedVolume <= 0
     ? DEFAULT_LAYER_VOLUME
     : Math.max(0, Math.min(100, storedVolume));
   bus.gain.value = savedLayerVolume / 100;
@@ -91,26 +143,31 @@ function startLayer(preset) {
   const layer = { bus, nodes: [], intervals: [] };
   layers.set(preset.id, layer);
 
-  if (preset.mode === 'rain') layer.nodes.push(...Object.values(addNoise(ctx, bus, 1500, 0.26, 0.7)));
-  if (preset.mode === 'cafe') layer.nodes.push(...Object.values(addNoise(ctx, bus, 620, 0.2, 0.2)));
-  if (preset.mode === 'design') layer.nodes.push(...Object.values(addNoise(ctx, bus, 900, 0.13, 0.25)));
-  if (preset.mode === 'office') layer.nodes.push(...Object.values(addNoise(ctx, bus, 1250, 0.11, 0.2)));
-  if (preset.mode === 'white') layer.nodes.push(...Object.values(addNoise(ctx, bus, 4200, 0.14, 0.15)));
-  if (preset.mode === 'lava') {
-    const rumble = addNoise(ctx, bus, 180, 0.3, 0.9);
-    layer.nodes.push(...Object.values(rumble));
-    layer.intervals.push(window.setInterval(() => {
-      const time = ctx.currentTime;
-      rumble.gain.gain.setTargetAtTime(0.08 + Math.random() * 0.23, time, 0.8);
-    }, 1800));
+  if (recordedSounds.has(preset.id)) {
+    return loadRecordedSound(ctx, preset.id).then(({ buffer, gain }) => {
+      if (layers.get(preset.id) !== layer) return;
+      const source = ctx.createBufferSource();
+      const level = ctx.createGain();
+      const compressor = ctx.createDynamicsCompressor();
+      source.buffer = buffer;
+      source.loop = true;
+      level.gain.value = gain;
+      compressor.threshold.value = -12;
+      compressor.knee.value = 12;
+      compressor.ratio.value = 6;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.25;
+      source.connect(level).connect(compressor).connect(bus);
+      layer.nodes.push(source, level, compressor);
+      source.start();
+    }).catch((error) => {
+      if (layers.get(preset.id) === layer) stopLayer(preset.id);
+      throw error;
+    });
   }
-  if (preset.mode === 'purr') {
-    const purr = addNoise(ctx, bus, 280, 0.19, 0.8);
-    layer.nodes.push(...Object.values(purr));
-    layer.intervals.push(window.setInterval(() => {
-      const time = ctx.currentTime;
-      purr.gain.gain.setTargetAtTime(0.08 + Math.random() * 0.15, time, 0.12);
-    }, 240));
+
+  if (preset.mode === 'white') {
+    layer.nodes.push(...Object.values(addNoise(ctx, bus, 4200, 0.35, 0.15)));
   }
   if (preset.mode === 'delta' || preset.mode === 'theta') {
     const base = ctx.createOscillator();
@@ -120,78 +177,12 @@ function startLayer(preset) {
     const beat = preset.mode === 'delta' ? 2 : 6;
     base.type = 'sine'; overtone.type = 'sine';
     base.frequency.value = 180; overtone.frequency.value = 180 + beat;
-    baseGain.gain.value = 0.035; overtoneGain.gain.value = 0.035;
+    baseGain.gain.value = 0.12; overtoneGain.gain.value = 0.12;
     base.connect(baseGain).connect(bus); overtone.connect(overtoneGain).connect(bus);
     base.start(); overtone.start();
     layer.nodes.push(base, overtone, baseGain, overtoneGain);
   }
-  if (preset.mode === 'fireplace' || preset.mode === 'keyboard' || preset.mode === 'chimes') {
-    const schedule = () => {
-      const source = ctx.createBufferSource();
-      const buffer = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * 0.12)), ctx.sampleRate);
-      const samples = buffer.getChannelData(0);
-      for (let index = 0; index < samples.length; index += 1) samples[index] = Math.random() * 2 - 1;
-      const filter = ctx.createBiquadFilter();
-      const envelope = ctx.createGain();
-      const now = ctx.currentTime;
-      source.buffer = buffer;
-      filter.type = preset.mode === 'keyboard' ? 'highpass' : 'lowpass';
-      filter.frequency.value = preset.mode === 'keyboard' ? 1800 : 900;
-      envelope.gain.setValueAtTime(0.0001, now);
-      envelope.gain.exponentialRampToValueAtTime(preset.mode === 'keyboard' ? 0.24 : 0.12, now + 0.008);
-      envelope.gain.exponentialRampToValueAtTime(0.0001, now + (preset.mode === 'chimes' ? 1.1 : 0.12));
-      source.connect(filter).connect(envelope).connect(bus);
-      source.start(now);
-      source.stop(now + (preset.mode === 'chimes' ? 1.2 : 0.15));
-      layer.nodes.push(source, filter, envelope);
-      window.setTimeout(() => {
-        layer.nodes = layer.nodes.filter((node) => node !== source && node !== filter && node !== envelope);
-        try { filter.disconnect(); envelope.disconnect(); } catch { /* Already disconnected. */ }
-      }, 1300);
-    };
-    schedule();
-    layer.intervals.push(window.setInterval(schedule, preset.mode === 'keyboard' ? 260 + Math.random() * 460 : preset.mode === 'chimes' ? 1800 + Math.random() * 2400 : 450 + Math.random() * 1100));
-  }
-  if (preset.mode === 'forest') {
-    layer.nodes.push(...Object.values(addNoise(ctx, bus, 420, 0.11, 0.3)));
-    const chirp = () => {
-      const oscillator = ctx.createOscillator();
-      const envelope = ctx.createGain();
-      const now = ctx.currentTime;
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(1900 + Math.random() * 800, now);
-      oscillator.frequency.exponentialRampToValueAtTime(1300 + Math.random() * 400, now + 0.32);
-      envelope.gain.setValueAtTime(0.0001, now);
-      envelope.gain.exponentialRampToValueAtTime(0.055, now + 0.06);
-      envelope.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
-      oscillator.connect(envelope).connect(bus);
-      oscillator.start(now);
-      oscillator.stop(now + 0.4);
-      layer.nodes.push(oscillator, envelope);
-      window.setTimeout(() => {
-        layer.nodes = layer.nodes.filter((node) => node !== oscillator && node !== envelope);
-        try { envelope.disconnect(); } catch { /* Already disconnected. */ }
-      }, 500);
-    };
-    chirp();
-    layer.intervals.push(window.setInterval(chirp, 2800 + Math.random() * 1800));
-  }
-  if (preset.mode === 'ocean') {
-    const swell = addNoise(ctx, bus, 900, 0.25, 0.25);
-    layer.nodes.push(...Object.values(swell));
-    const now = ctx.currentTime;
-    swell.gain.gain.setValueAtTime(0.08, now);
-    swell.gain.gain.linearRampToValueAtTime(0.28, now + 3);
-    swell.gain.gain.linearRampToValueAtTime(0.08, now + 6);
-    layer.intervals.push(window.setInterval(() => {
-      if (ctx.state !== 'running') return;
-      const time = ctx.currentTime;
-      swell.gain.gain.cancelScheduledValues(time);
-      swell.gain.gain.setValueAtTime(swell.gain.gain.value, time);
-      swell.gain.gain.linearRampToValueAtTime(0.28, time + 3);
-      swell.gain.gain.linearRampToValueAtTime(0.08, time + 6);
-    }, 6000));
-  }
+  return Promise.resolve();
 }
 
 export function getSoundscapeState() {
@@ -210,7 +201,7 @@ export async function toggleSoundscape(trackId) {
       layerVolumes = { ...layerVolumes, [trackId]: DEFAULT_LAYER_VOLUME };
       localStorage.setItem('vs-sound-layer-volumes', JSON.stringify(layerVolumes));
     }
-    startLayer(preset);
+    await Promise.all([audioContext.resume(), startLayer(preset)]);
   }
   if (audioContext.state !== 'running') await audioContext.resume();
   return getSoundscapeState();
@@ -220,10 +211,11 @@ export function setSoundscapeVolume(nextVolume) {
   masterVolume = Math.max(0, Math.min(100, Number(nextVolume)));
   localStorage.setItem('vs-sound-volume', String(masterVolume));
   if (masterGain && audioContext?.state !== 'closed') masterGain.gain.setTargetAtTime(masterVolume / 100, audioContext.currentTime, 0.04);
+  notifySoundscape();
   return masterVolume;
 }
 
-export function setLayerVolume(id, nextVolume) {
+export function setLayerVolume(id, nextVolume, onError) {
   const volume = Math.max(0, Math.min(100, Number(nextVolume)));
   layerVolumes = { ...layerVolumes, [id]: volume };
   localStorage.setItem('vs-sound-layer-volumes', JSON.stringify(layerVolumes));
@@ -232,15 +224,26 @@ export function setLayerVolume(id, nextVolume) {
   if (volume > 0 && !layer) {
     const preset = soundPresets.find((item) => item.id === id);
     if (preset) {
-      startLayer(preset);
-      audioContext.resume().catch(() => {});
+      const ctx = ensureAudio();
+      const resume = ctx.resume();
+      const starting = startLayer(preset);
+      const startingLayer = layers.get(id);
+      Promise.all([resume, starting]).catch((error) => {
+        if (layers.get(id) === startingLayer) stopLayer(id);
+        notifySoundscape();
+        onError?.(error);
+      });
     }
   } else if (volume === 0 && layer) stopLayer(id);
+  notifySoundscape();
   return volume;
 }
 
 export async function stopSoundscape() {
   [...layers.keys()].forEach(stopLayer);
+  layerVolumes = Object.fromEntries(soundPresets.map((preset) => [preset.id, 0]));
+  localStorage.setItem('vs-sound-layer-volumes', JSON.stringify(layerVolumes));
+  setSoundscapeVolume(0);
   if (audioContext && audioContext.state !== 'closed') await audioContext.suspend();
   return getSoundscapeState();
 }

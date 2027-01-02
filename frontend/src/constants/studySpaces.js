@@ -56,6 +56,7 @@ export function getSpaceArt(space) {
 
 export function getSpacePhoto(space, width = 1000) {
   if (space?.imageUrl) return space.imageUrl;
+  if (space) return '';
 
   const image = getSpaceArt(space).image;
   return `https://images.unsplash.com/${image}?auto=format&fit=crop&w=${width}&q=88`;

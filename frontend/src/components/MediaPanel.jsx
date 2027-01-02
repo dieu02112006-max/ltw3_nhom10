@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { musicApi } from '../api/musicApi';
 import { getApiData } from '../constants/studySpaces';
 import { addAudioFiles, formatMediaTime, getMediaState, playAdjacentTrack, playTrack, removeTrack, seekMedia, setMediaVolume, setMusicCatalog, subscribeMedia, togglePlayback } from './mediaPlayer';
+import { normalizeYoutubeLink, readYoutubeLinks, saveYoutubeLinks } from './youtubeLinks';
 
 function formatSize(bytes) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -13,6 +14,9 @@ export default function MediaPanel() {
   const [message, setMessage] = useState('');
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [dragging, setDragging] = useState(false);
+  const [youtubeLinks, setYoutubeLinks] = useState(readYoutubeLinks);
+  const [youtubeDraft, setYoutubeDraft] = useState('');
+  const [showYoutubeForm, setShowYoutubeForm] = useState(false);
   const fileInput = useRef(null);
   const activeTrack = media.tracks.find((track) => track.id === media.activeTrackId);
 
@@ -31,6 +35,27 @@ export default function MediaPanel() {
     const count = addAudioFiles(fileArray);
     setMessage(count ? `Đã thêm ${count} tệp âm thanh.` : 'Hãy chọn tệp âm thanh như MP3, WAV hoặc OGG.');
     if (fileInput.current) fileInput.current.value = '';
+  }
+
+  function addYoutubeLink(event) {
+    event.preventDefault();
+    try {
+      const link = normalizeYoutubeLink(youtubeDraft.trim());
+      const next = [...new Set([...youtubeLinks, link])];
+      saveYoutubeLinks(next);
+      setYoutubeLinks(next);
+      setYoutubeDraft('');
+      setShowYoutubeForm(false);
+      setMessage('');
+    } catch {
+      setMessage('Hãy dán liên kết video YouTube hợp lệ.');
+    }
+  }
+
+  function removeYoutubeLink(link) {
+    const next = youtubeLinks.filter((item) => item !== link);
+    saveYoutubeLinks(next);
+    setYoutubeLinks(next);
   }
 
   async function selectTrack(trackId) {
@@ -62,7 +87,21 @@ export default function MediaPanel() {
 
   return (
     <div className="media-panel-content">
-      <div className="media-intro"><strong>Nhạc & âm thanh</strong><span>Lofi không lời và âm thanh môi trường. Tải từ thư viện hoặc thêm tệp từ thiết bị.</span></div>
+      <div className="media-intro"><strong>Nhạc & âm thanh</strong><span>Chọn nhạc từ thư viện hoặc thêm tệp từ thiết bị.</span></div>
+
+      <section className="media-youtube">
+        <strong>Nhạc từ YouTube</strong>
+        <a href="https://www.youtube.com/results?search_query=lofi+chill+music" target="_blank" rel="noreferrer" onClick={() => setShowYoutubeForm(true)}>Tìm bài trên YouTube ↗</a>
+        {showYoutubeForm && <form onSubmit={addYoutubeLink}>
+          <input type="url" value={youtubeDraft} onChange={(event) => setYoutubeDraft(event.target.value)} placeholder="Dán link video YouTube" aria-label="Liên kết YouTube" required />
+          <button type="submit">Lưu link</button>
+        </form>}
+        {youtubeLinks.map((link, index) => <div className="media-youtube-row" key={link}>
+          <a href={link} target="_blank" rel="noreferrer">Mở bài YouTube {index + 1} ↗</a>
+          <button onClick={() => removeYoutubeLink(link)} aria-label={`Xóa link YouTube ${index + 1}`}>×</button>
+        </div>)}
+        <small>Liên kết phát trên YouTube. Để phát trực tiếp trong ứng dụng, hãy chọn tệp âm thanh được phép sử dụng.</small>
+      </section>
 
       <button className={`media-upload-drop ${dragging ? 'media-upload-dragging' : ''}`} onClick={() => fileInput.current?.click()} onDragOver={(event) => { event.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event) => { event.preventDefault(); setDragging(false); addFiles(event.dataTransfer.files); }}>
         <span className="media-upload-icon">＋</span><strong>Thêm nhạc từ thiết bị</strong><small>Kéo thả hoặc chọn MP3, WAV, OGG, M4A</small>
