@@ -591,19 +591,6 @@
 .lifeat-shell .player-heart {
   font-size:24px
 }
-.lifeat-shell .player-volume {
-  grid-column:1/4;
-  display:flex;
-  align-items:center;
-  gap:9px;
-  padding:0 5px;
-  color:#c4cad2
-}
-.lifeat-shell .player-volume input {
-  height:3px;
-  flex:1;
-  accent-color:#c8ccd2
-}
 .lifeat-shell .timer-widget {
   position:absolute;
   z-index:7;
@@ -1174,6 +1161,14 @@
 .lifeat-shell .soundboard-item .soundboard-slider-row>input { accent-color:#c7a8c4; }
 .lifeat-shell .soundboard-stop { transition:background .15s,border-color .15s,color .15s; }
 .lifeat-shell .soundboard-stop:not(:disabled):hover { border-color:#d19aa555; background:#c9828d1c; color:#f1c9cf; }
+.lifeat-shell .media-youtube { display:grid; gap:8px; padding:12px; margin:10px 0; border:1px solid #ffffff18; border-radius:9px; font-size:13px; }
+.lifeat-shell .media-youtube a { color:#d7bdd6; text-decoration:none; }
+.lifeat-shell .media-youtube a:hover { text-decoration:underline; }
+.lifeat-shell .media-youtube form,.lifeat-shell .media-youtube-row { display:flex; align-items:center; gap:8px; }
+.lifeat-shell .media-youtube-row { justify-content:space-between; }
+.lifeat-shell .media-youtube input { min-width:0; flex:1; color:inherit; background:#161c22; border:1px solid #ffffff24; border-radius:5px; padding:5px; }
+.lifeat-shell .media-youtube button { color:#d7bdd6; background:transparent; border:1px solid #ffffff24; border-radius:5px; padding:4px 7px; cursor:pointer; }
+.lifeat-shell .media-youtube small { color:#a6afb8; line-height:1.4; }
 .lifeat-shell .sound-footnote { padding:8px 9px; border:1px solid #ffffff0d; border-radius:8px; background:#ffffff05; }
 .lifeat-shell .timer-panel-content { min-height:0; flex:1; overflow-y:auto; padding:13px; }
 .lifeat-shell .timer-plan-card { display:flex; align-items:center; gap:10px; padding:11px; border:1px solid #ffffff14; border-radius:8px; background:linear-gradient(135deg,#c69e7223,#ffffff05); }

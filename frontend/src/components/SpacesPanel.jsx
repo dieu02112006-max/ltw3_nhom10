@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { categoryArt, getSpacePhoto } from '../constants/studySpaces';
-import { getSoundscapeState, setSoundscapeVolume } from './soundscape';
 import FavoriteButton from './FavoriteButton';
 
 export default function SpacesPanel({
@@ -21,7 +20,6 @@ export default function SpacesPanel({
   onToggleFavorite,
   onToast,
 }) {
-  const [masterVolume, setMasterVolume] = useState(() => getSoundscapeState().masterVolume);
   const [showAll, setShowAll] = useState(false);
   const categoryDrag = useRef(null);
   const suppressCategoryClick = useRef(false);
@@ -188,10 +186,6 @@ export default function SpacesPanel({
           onClick={() => activeSpace && onToggleFavorite(activeSpace)}
         />
 
-        <div className="player-volume">
-          <span>◖</span>
-          <input aria-label="Âm lượng âm thanh nền" type="range" min="0" max="100" value={masterVolume} onChange={(event) => setMasterVolume(setSoundscapeVolume(event.target.value))} />
-        </div>
       </div>
     </section>
   );

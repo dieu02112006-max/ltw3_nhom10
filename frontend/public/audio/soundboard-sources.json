@@ -1,0 +1,101 @@
+[
+  {
+    "id": "rain",
+    "file": "soundboard-rain.mp3",
+    "source": "https://freesound.org/people/exuberate/sounds/580542/",
+    "author": "exuberate",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://cdn.freesound.org/previews/580/580542_1810340-hq.mp3"
+  },
+  {
+    "id": "cafe",
+    "file": "soundboard-cafe.mp3",
+    "source": "https://freesound.org/people/samyi/sounds/382314/",
+    "author": "samyi",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://cdn.freesound.org/previews/382/382314_7113828-hq.mp3"
+  },
+  {
+    "id": "forest",
+    "file": "soundboard-forest.mp3",
+    "source": "https://freesound.org/people/upkey/sounds/826326/",
+    "author": "upkey",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://cdn.freesound.org/previews/826/826326_3007422-hq.mp3"
+  },
+  {
+    "id": "fireplace",
+    "file": "soundboard-fireplace.mp3",
+    "source": "https://freesound.org/people/NickTayloe/sounds/813328/",
+    "author": "NickTayloe",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://cdn.freesound.org/previews/813/813328_11606594-hq.mp3"
+  },
+  {
+    "id": "ocean",
+    "file": "soundboard-ocean.mp3",
+    "source": "https://freesound.org/people/giddster/sounds/435369/",
+    "author": "giddster",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://cdn.freesound.org/previews/435/435369_1738686-hq.mp3"
+  },
+  {
+    "id": "keyboard",
+    "file": "soundboard-keyboard.mp3",
+    "source": "https://freesound.org/people/SamsterBirdies/sounds/489424/",
+    "author": "SamsterBirdies",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://cdn.freesound.org/previews/489/489424_5487341-hq.mp3"
+  },
+  {
+    "id": "design-lab",
+    "file": "soundboard-design-lab.mp3",
+    "source": "https://freesound.org/people/JW_Audio/sounds/844227/",
+    "author": "JW_Audio",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://cdn.freesound.org/previews/844/844227_13183432-hq.mp3"
+  },
+  {
+    "id": "office",
+    "file": "soundboard-office.mp3",
+    "source": "https://freesound.org/people/richwise/sounds/456207/",
+    "author": "richwise",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://cdn.freesound.org/previews/456/456207_1481531-hq.mp3"
+  },
+  {
+    "id": "cat-purr",
+    "file": "soundboard-cat-purr.mp3",
+    "source": "https://freesound.org/people/megrez7274/sounds/508688/",
+    "author": "megrez7274",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://cdn.freesound.org/previews/508/508688_10953321-hq.mp3"
+  },
+  {
+    "id": "wind-chimes",
+    "file": "soundboard-wind-chimes.mp3",
+    "source": "https://freesound.org/people/giddster/sounds/437337/",
+    "author": "giddster",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://cdn.freesound.org/previews/437/437337_1738686-hq.mp3"
+  },
+  {
+    "id": "lava",
+    "file": "soundboard-lava.mp3",
+    "source": "https://freesound.org/people/Robo9418/sounds/840409/",
+    "author": "Robo9418",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "download": "https://cdn.freesound.org/previews/840/840409_15176424-hq.mp3"
+  }
+]

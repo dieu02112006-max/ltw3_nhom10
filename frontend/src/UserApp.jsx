@@ -109,7 +109,9 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
     const available = space => tab === 'Videos' ? space.videoUrl : tab === 'Images' ? space.imageUrl : space.imageUrl || space.videoUrl;
     const next = candidates.find(space => space.id === activeSpace?.id && available(space) && !available(space).startsWith('/assets/scenes/'))
       ?? candidates.find(space => available(space) && !available(space).startsWith('/assets/scenes/'));
-    if (next) setActiveSpace(next);
+    if (next) {
+      setActiveSpace(next);
+    }
     setSceneMotion(tab !== 'Images' && Boolean(next?.videoUrl));
   };
 
