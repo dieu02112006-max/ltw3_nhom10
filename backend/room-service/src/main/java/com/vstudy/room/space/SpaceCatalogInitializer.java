@@ -44,7 +44,15 @@ public class SpaceCatalogInitializer implements CommandLineRunner {
                 new Space("Sa mạc bình minh", "DESERT", "Đồi cát trong ánh sáng ban mai.", "/scenes/photo-1509316785289-025f5b846b35.jpg"),
                 new Space("Vườn Nhật tĩnh lặng", "GARDEN", "Khu vườn xanh với lối đi thanh bình.", "/scenes/photo-1518531933037-91b2f5f229cc.jpg"),
                 new Space("Phòng khách ấm áp", "HOME", "Phòng khách nhẹ nhàng để học và đọc.", "/scenes/photo-1493663284031-b7e3aefcae8e.jpg"),
-                new Space("Ngôi nhà ven hồ", "HOME", "Ngôi nhà yên bình bên mặt nước.", "/scenes/photo-1480074568708-e7b720bb3f09.jpg")
+                new Space("Ngôi nhà ven hồ", "HOME", "Ngôi nhà yên bình bên mặt nước.", "/scenes/photo-1480074568708-e7b720bb3f09.jpg"),
+                new Space("Hồ cá Koi buổi chiều", "GARDEN", "Hồ cá Koi vào buổi chiều.", null, "/scenes/koi-pond-afternoon-wallsflow-com.mp4"),
+                new Space("Thác nước nhỏ Liyue", "WATERFALL", "Khung cảnh thác nước nhỏ ở Liyue.", null, "/scenes/liyue-small-waterfalls-wallsflow-com.mp4"),
+                new Space("Wired Coroner – Steam Bar", "CITY", "Khung cảnh Steam Bar.", null, "/scenes/wired-coroner-on-steam-bar-displaced-yr-2152-wallsflow-com.mp4"),
+                new Space("Hòa nhạc ếch pixel", "NIGHT", "Ban nhạc ếch bên đống lửa trong rừng.", null, "/scenes/ad-spiram-frog-concert-pixel-art-with-sound-wallsflow-com.mp4"),
+                new Space("Dòng sông xanh kỳ ảo", "THIEN_NHIEN", "Dòng sông xanh trong khu rừng kỳ ảo.", null, "/scenes/blue-fantasy-river-wallsflow-com.mp4"),
+                new Space("Phòng ấm dưới trăng", "HOME", "Căn phòng nhìn ra bầu trời đêm trăng sáng.", null, "/scenes/cozy-room-2-wallsflow-com.mp4"),
+                new Space("Nhà nhỏ giữa đồng hoa", "GARDEN", "Ngôi nhà nhỏ bên hồ giữa đồng hoa.", null, "/scenes/ghibli-cottage-meadow.mp4"),
+                new Space("Đường tàu lúc hoàng hôn", "SUNSET", "Đường tàu ven mặt nước trong ánh chiều tà.", null, "/scenes/video-project-wallsflow-com.mp4")
         );
     }
 }
