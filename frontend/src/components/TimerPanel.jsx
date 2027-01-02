@@ -10,9 +10,11 @@ function formatDateTime(value) {
 
 export default function TimerPanel() {
   const [data, setData] = useState({ settings: null, sessions: [], stats: null, loading: true, error: '' });
+  const [refreshCount, setRefreshCount] = useState(0);
 
   useEffect(() => {
     let current = true;
+    setData((previous) => ({ ...previous, loading: true, error: '' }));
     Promise.allSettled([pomodoroApi.settings(), pomodoroApi.sessions(), statsApi.summary()])
       .then((results) => {
         if (!current) return;
@@ -24,11 +26,11 @@ export default function TimerPanel() {
           loading: false,
           error: results.every((result) => result.status === 'rejected')
             ? (localStorage.getItem('vs-token') ? 'Không tải được dữ liệu timer. Kiểm tra productivity-service.' : 'Đăng nhập để xem dữ liệu timer của tài khoản.')
-            : '',
+            : results.some((result) => result.status === 'rejected') ? 'Một phần dữ liệu chưa tải được. Hãy thử làm mới.' : '',
         });
       });
     return () => { current = false; };
-  }, []);
+  }, [refreshCount]);
 
   const settings = data.settings ?? { focusMinutes: 25, breakMinutes: 5 };
   const stats = data.stats ?? { totalFocusMinutes: 0, completedSessions: 0 };
@@ -41,7 +43,7 @@ export default function TimerPanel() {
         <div><strong>{stats.totalFocusMinutes}<small>p</small></strong><span>tổng tập trung</span></div>
         <div><strong>{data.sessions.length}</strong><span>phiên gần đây</span></div>
       </div>
-      <div className="timer-history-heading"><strong>Lịch sử Pomodoro</strong><span>TỪ TÀI KHOẢN</span></div>
+      <div className="timer-history-heading"><div><strong>Lịch sử Pomodoro</strong><span>7 NGÀY GẦN NHẤT</span></div><button onClick={() => setRefreshCount((count) => count + 1)} disabled={data.loading} aria-label="Làm mới lịch sử timer" title="Làm mới">{data.loading ? '…' : '↻'}</button></div>
       <div className="timer-history-list">
         {data.loading && <div className="calendar-empty">Đang tải lịch sử…</div>}
         {!data.loading && data.sessions.map((session) => <div className="timer-history-row" key={session.id}>
@@ -51,7 +53,7 @@ export default function TimerPanel() {
         </div>)}
         {!data.loading && data.sessions.length === 0 && <div className="calendar-empty">Chưa có phiên Pomodoro hoàn thành.</div>}
       </div>
-      {data.error && <p className="timer-sample-note">{data.error}</p>}
+      {data.error && <p className="timer-sample-note" role="status">{data.error}</p>}
     </div>
   );
 }

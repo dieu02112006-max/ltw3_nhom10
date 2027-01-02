@@ -7,6 +7,9 @@ export default function TimerWidget({
   mode,
   seconds,
   isRunning,
+  isStarting = false,
+  syncError = '',
+  onRetrySync,
   onReset,
   onSelectMode,
   onStartOrPause,
@@ -32,15 +35,12 @@ export default function TimerWidget({
     <section className="timer-widget" aria-label="Pomodoro timer">
       <div className="timer-widget-top">
         <button className="timer-profile">
-          ◉ <span>Personal</span>⌄
+          <span className="timer-profile-dot" />
+          <span>
+            <small>Phiên tập trung</small>
+            <strong>{isRunning ? 'Đang chạy' : 'Sẵn sàng'}</strong>
+          </span>
         </button>
-
-        <div className="timer-dots">
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
 
         <button className="timer-settings" title="Timer settings" aria-expanded={settingsOpen} onClick={() => { setSettingsOpen((open) => !open); setSettingsMessage(''); }}>
           ⚙
@@ -50,13 +50,23 @@ export default function TimerWidget({
       {settingsOpen && <form className="timer-settings-form" onSubmit={save}><label>Tập trung (1–120 phút)<input type="number" min="1" max="120" required value={focusMinutes} onChange={(event) => setFocusMinutes(event.target.value)} /></label><label>Nghỉ ngắn (1–60 phút)<input type="number" min="1" max="60" required value={breakMinutes} onChange={(event) => setBreakMinutes(event.target.value)} /></label><button type="submit">Lưu</button>{!authenticated && <small>Cài đặt chỉ lưu trên phiên này khi chưa đăng nhập.</small>}{settingsMessage && <small role="status">{settingsMessage}</small>}</form>}
 
       <div className="timer-main">
-        <div className="timer-value">{formatClock(seconds)}</div>
-        <button className="timer-start" onClick={onStartOrPause}>
-          {isRunning ? 'Pause' : 'Start'}
-        </button>
-        <button className="timer-reset" onClick={onReset} aria-label="Reset timer">
-          ↻
-        </button>
+        <div
+          className={`timer-dial ${isRunning ? 'timer-dial-running' : ''}`}
+          style={{ '--timer-progress': `${progress * 3.6}deg` }}
+        >
+          <span className="timer-dial-mode">{mode === 'Pomodoro' ? 'Tập trung' : mode === 'Short Break' ? 'Nghỉ ngắn' : 'Nghỉ dài'}</span>
+          <div className="timer-value">{formatClock(seconds)}</div>
+          <span className="timer-dial-subtitle">{isRunning ? 'Giữ nhịp • giữ bình tĩnh' : 'Khởi động khi đã sẵn sàng'}</span>
+        </div>
+        <div className="timer-actions">
+          <button className="timer-start" onClick={onStartOrPause} disabled={isStarting}>
+            <span>{isRunning ? 'Ⅱ' : '▶'}</span>
+            {isStarting ? 'Đang đồng bộ…' : isRunning ? 'Tạm dừng' : 'Bắt đầu'}
+          </button>
+          <button className="timer-reset" onClick={onReset} aria-label="Đặt lại đồng hồ" disabled={isStarting}>
+            ↻
+          </button>
+        </div>
       </div>
 
       <div className="timer-modes">
@@ -65,8 +75,9 @@ export default function TimerWidget({
             className={mode === timerMode ? 'mode-current' : ''}
             key={timerMode}
             onClick={() => onSelectMode(timerMode)}
+            disabled={isStarting}
           >
-            {timerMode}
+            {timerMode === 'Pomodoro' ? 'Tập trung' : timerMode === 'Short Break' ? 'Nghỉ ngắn' : 'Nghỉ dài'}
           </button>
         ))}
       </div>
@@ -74,6 +85,7 @@ export default function TimerWidget({
       <div className="timer-progress">
         <span style={{ width: `${progress}%` }} />
       </div>
+      {syncError && <div className="timer-sync-note" role="status">{syncError}{seconds === 0 && mode === 'Pomodoro' && onRetrySync && <button onClick={onRetrySync}>Thử lưu lại</button>}</div>}
     </section>
   );
 }

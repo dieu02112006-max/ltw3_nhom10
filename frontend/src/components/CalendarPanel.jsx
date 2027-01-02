@@ -18,11 +18,15 @@ export default function CalendarPanel({ session, onOpenAuth }) {
   const [newTime, setNewTime] = useState('12:00');
   const [loading, setLoading] = useState(Boolean(session));
   const [error, setError] = useState('');
-  const weekDays = useMemo(() => Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() + weekOffset * 7 + index);
-    return date;
-  }), [today, weekOffset]);
+  const weekDays = useMemo(() => {
+    const weekStart = new Date(today);
+    weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7) + weekOffset * 7);
+    return Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(weekStart);
+      date.setDate(weekStart.getDate() + index);
+      return date;
+    });
+  }, [today, weekOffset]);
 
   async function loadTasks() {
     if (!session) { setTasks([]); setLoading(false); return; }
@@ -60,22 +64,29 @@ export default function CalendarPanel({ session, onOpenAuth }) {
   }
 
   async function deleteTask(task) {
+    if (!window.confirm(`Xóa công việc "${task.title}" khỏi lịch?`)) return;
     try { await taskApi.remove(task.id); await loadTasks(); }
     catch { setError('Không xóa được công việc.'); }
   }
 
   function shiftWeek(offset) {
+    const nextOffset = weekOffset + offset;
     const nextDate = new Date(today);
-    nextDate.setDate(today.getDate() + (weekOffset + offset) * 7);
+    nextDate.setDate(today.getDate() - ((today.getDay() + 6) % 7) + nextOffset * 7);
     setWeekOffset((value) => value + offset);
     setSelectedDate(formatDate(nextDate));
   }
 
+  const monthFormatter = new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' });
+  const weekLabel = monthFormatter.format(weekDays[0]) === monthFormatter.format(weekDays[6])
+    ? monthFormatter.format(weekDays[0])
+    : `${monthFormatter.format(weekDays[0])} – ${monthFormatter.format(weekDays[6])}`;
+
   return (
     <div className="calendar-panel-content">
       <div className="calendar-month-row">
-        <div><strong>{new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' }).format(weekDays[0])}</strong><span>Lịch công việc từ tài khoản của bạn</span></div>
-        <div className="calendar-nav"><button onClick={() => shiftWeek(-1)} aria-label="Tuần trước">‹</button><button onClick={() => { setWeekOffset(0); setSelectedDate(formatDate(today)); }}>Hôm nay</button><button onClick={() => shiftWeek(1)} aria-label="Tuần sau">›</button></div>
+        <div><span className="calendar-eyebrow">Lịch tuần</span><strong>{weekLabel}</strong></div>
+        <div className="calendar-nav"><button onClick={() => shiftWeek(-1)} aria-label="Tuần trước">‹</button><button onClick={() => { setWeekOffset(0); setSelectedDate(formatDate(today)); }}>Hôm nay</button><button onClick={() => shiftWeek(1)} aria-label="Tuần sau">›</button><button onClick={loadTasks} aria-label="Làm mới lịch" title="Làm mới lịch" disabled={loading}>↻</button></div>
       </div>
 
       <div className="calendar-week-strip">
@@ -88,7 +99,7 @@ export default function CalendarPanel({ session, onOpenAuth }) {
         })}
       </div>
 
-      <div className="calendar-agenda-heading"><strong>{selectedDate === formatDate(today) ? 'Hôm nay' : new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${selectedDate}T12:00:00`))}</strong><span>{dayEvents.length} việc</span></div>
+      <div className="calendar-agenda-heading"><strong>{selectedDate === formatDate(today) ? 'Hôm nay' : new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${selectedDate}T12:00:00`))}</strong><span>{dayEvents.filter((task) => task.status !== 'DONE').length} còn lại · {dayEvents.length} việc</span></div>
       {error && <div className="calendar-empty" role="alert">{error}</div>}
       <div className="calendar-event-list">
         {loading && <div className="calendar-empty">Đang tải lịch…</div>}
@@ -99,7 +110,7 @@ export default function CalendarPanel({ session, onOpenAuth }) {
           <strong>{task.title}</strong>
           <button className="calendar-delete" onClick={() => deleteTask(task)} aria-label="Xóa công việc">×</button>
         </div>)}
-        {!loading && dayEvents.length === 0 && <div className="calendar-empty">Ngày này chưa có công việc được lên lịch.</div>}
+        {!loading && dayEvents.length === 0 && <div className="calendar-empty"><span className="calendar-empty-icon">✦</span><strong>Khoảng trống cho một ngày nhẹ tênh</strong><small>Thêm công việc đầu tiên để bắt đầu kế hoạch.</small></div>}
       </div>
 
       <form className="calendar-add-form" onSubmit={addEvent}><input value={newEvent} onChange={(event) => setNewEvent(event.target.value)} placeholder="Tên công việc…" aria-label="Tên công việc" /><input type="time" value={newTime} onChange={(event) => setNewTime(event.target.value)} aria-label="Giờ bắt đầu" /><button type="submit" disabled={!newEvent.trim()}>＋</button></form>

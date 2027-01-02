@@ -20,8 +20,11 @@ export function usePomodoroTimer(onComplete, authenticated = false) {
   const [lengths, setLengths] = useState(TIMER_LENGTHS);
   const [seconds, setSeconds] = useState(TIMER_LENGTHS.Pomodoro);
   const [isRunning, setIsRunning] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
+  const [syncError, setSyncError] = useState('');
   const activeSession = useRef(null);
   const completedSession = useRef(null);
+  const startPending = useRef(false);
 
   useEffect(() => {
     if (!authenticated) return undefined;
@@ -32,7 +35,10 @@ export function usePomodoroTimer(onComplete, authenticated = false) {
       const next = { Pomodoro: (settings.focusMinutes || 25) * 60, 'Short Break': (settings.breakMinutes || 5) * 60, 'Long Break': 15 * 60 };
       setLengths(next);
       setSeconds((remaining) => remaining === TIMER_LENGTHS.Pomodoro ? next.Pomodoro : remaining);
-    }).catch(() => {});
+      setSyncError('');
+    }).catch(() => {
+      if (current) setSyncError('Không tải được cài đặt tài khoản; đồng hồ đang dùng thời lượng mặc định.');
+    });
     return () => { current = false; };
   }, [authenticated]);
 
@@ -51,11 +57,19 @@ export function usePomodoroTimer(onComplete, authenticated = false) {
 
     setIsRunning(false);
     if (mode === 'Pomodoro' && activeSession.current && completedSession.current !== activeSession.current) {
-      completedSession.current = activeSession.current;
-      pomodoroApi.complete(activeSession.current).catch(() => {});
+      const sessionId = activeSession.current;
+      completedSession.current = sessionId;
+      pomodoroApi.complete(sessionId)
+        .then(() => {
+          if (activeSession.current === sessionId) activeSession.current = null;
+          setSyncError('');
+        })
+        .catch(() => {
+          completedSession.current = null;
+          setSyncError('Phiên đã kết thúc nhưng chưa đồng bộ được. Bạn có thể thử lưu lại.');
+        });
     }
-    activeSession.current = null;
-    onComplete();
+    onComplete(mode);
   }, [isRunning, mode, onComplete, seconds]);
 
   const selectMode = (nextMode) => {
@@ -67,13 +81,21 @@ export function usePomodoroTimer(onComplete, authenticated = false) {
 
   const startOrPause = async () => {
     if (isRunning) { setIsRunning(false); return; }
+    if (startPending.current) return;
     if (seconds === 0) setSeconds(lengths[mode]);
+    startPending.current = true;
+    setIsStarting(true);
     if (mode === 'Pomodoro' && authenticated && !activeSession.current) {
       try {
         const response = await pomodoroApi.start();
         activeSession.current = getApiData(response).id;
-      } catch { /* Keep the local timer usable if the service is offline. */ }
+        setSyncError('');
+      } catch {
+        setSyncError('Không tạo được phiên trên tài khoản; đồng hồ vẫn chạy trên thiết bị.');
+      }
     }
+    startPending.current = false;
+    setIsStarting(false);
     setIsRunning(true);
   };
 
@@ -81,6 +103,21 @@ export function usePomodoroTimer(onComplete, authenticated = false) {
     setIsRunning(false);
     setSeconds(lengths[mode]);
     activeSession.current = null;
+    completedSession.current = null;
+    setSyncError('');
+  };
+
+  const retrySync = async () => {
+    const sessionId = activeSession.current;
+    if (!sessionId || seconds !== 0) return;
+    try {
+      await pomodoroApi.complete(sessionId);
+      activeSession.current = null;
+      completedSession.current = sessionId;
+      setSyncError('');
+    } catch {
+      setSyncError('Vẫn chưa đồng bộ được phiên. Kiểm tra kết nối rồi thử lại.');
+    }
   };
 
   const saveSettings = async (focusMinutes, breakMinutes) => {
@@ -88,12 +125,16 @@ export function usePomodoroTimer(onComplete, authenticated = false) {
     if (authenticated) await pomodoroApi.saveSettings({ focusMinutes, breakMinutes });
     setLengths(next);
     setSeconds((remaining) => remaining === lengths[mode] ? next[mode] : remaining);
+    setSyncError('');
   };
 
   return {
     mode,
     seconds,
     isRunning,
+    isStarting,
+    syncError,
+    retrySync,
     selectMode,
     startOrPause,
     reset,

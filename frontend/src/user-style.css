@@ -1098,6 +1098,233 @@
 .lifeat-shell .calendar-event { grid-template-columns:6px 34px 19px minmax(0,1fr) 19px; }
 .lifeat-shell .calendar-event .calendar-delete { border:0; color:#a7afb8; font-size:18px; }
 .lifeat-shell .calendar-add-form input[type=time] { flex:0 0 84px; padding:0 5px; }
+
+/* Refined productivity tools */
+.lifeat-shell .floating-panel.utility-panel {
+  border-color: rgba(238, 232, 224, .14);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(34, 39, 45, .96), rgba(18, 22, 27, .96));
+  box-shadow: 0 22px 55px rgba(0, 0, 0, .38), inset 0 1px rgba(255, 255, 255, .035);
+  backdrop-filter: blur(22px);
+}
+.lifeat-shell .utility-heading {
+  height: 50px;
+  min-height: 50px;
+  padding: 0 16px;
+  border-bottom-color: rgba(255, 255, 255, .09);
+  color: #f7f5f1;
+  font-family: Inter, 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.15px;
+}
+.lifeat-shell .utility-heading button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #aab1b8;
+  font-size: 21px;
+  cursor: pointer;
+}
+.lifeat-shell .utility-heading button:hover { background: rgba(255,255,255,.08); color:#fff; }
+
+.lifeat-shell .utility-task-summary {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:10px;
+  margin:12px 13px 10px;
+  padding:12px;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;
+  background:linear-gradient(135deg,rgba(180,159,174,.12),rgba(255,255,255,.035));
+}
+.lifeat-shell .utility-task-summary>div:first-child { display:flex; flex-direction:column; gap:3px; }
+.lifeat-shell .utility-task-summary>div:first-child span { color:#969fa8; font-size:11px; text-transform:uppercase; letter-spacing:.8px; }
+.lifeat-shell .utility-task-summary>div:first-child strong { color:#f3f1ed; font-family:Georgia,'Times New Roman',serif; font-size:17px; font-weight:500; }
+.lifeat-shell .task-summary-chips { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+.lifeat-shell .task-summary-chips span { display:flex; align-items:center; gap:5px; color:#adb5bd; font-size:11px; }
+.lifeat-shell .task-summary-chips i { width:6px; height:6px; border-radius:50%; }
+.lifeat-shell .task-chip-open { background:#d1ae82; }
+.lifeat-shell .task-chip-done { background:#86b49a; }
+
+.lifeat-shell .tool-create-form {
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:7px;
+  margin:0 13px 8px;
+  padding:10px;
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:12px;
+  background:rgba(255,255,255,.025);
+}
+.lifeat-shell .tool-create-form input,
+.lifeat-shell .tool-create-form textarea {
+  min-height:38px;
+  border-radius:8px;
+  border-color:rgba(255,255,255,.11);
+  background:rgba(11,14,18,.58);
+  font-size:13px;
+}
+.lifeat-shell .tool-create-form input::placeholder,
+.lifeat-shell .tool-create-form textarea::placeholder { color:#7f8993; }
+.lifeat-shell .tool-create-form input:first-child,
+.lifeat-shell .tool-create-form textarea,
+.lifeat-shell .tool-create-form input:nth-last-child(2) { grid-column:1/-1; }
+.lifeat-shell .tool-create-form button {
+  grid-column:2;
+  min-width:72px;
+  min-height:38px;
+  border:0;
+  border-radius:8px;
+  background:linear-gradient(135deg,#b4a0ad,#887689);
+  color:#fff;
+  font-weight:700;
+  box-shadow:0 7px 18px rgba(151,126,145,.16);
+}
+.lifeat-shell .tool-create-form input[type="datetime-local"] { grid-column:1; min-width:0; }
+.lifeat-shell .tool-data-row {
+  align-items:center;
+  min-height:58px;
+  margin:5px 13px;
+  padding:9px 10px;
+  border:1px solid rgba(255,255,255,.055);
+  border-radius:11px;
+  background:rgba(255,255,255,.035);
+  box-shadow:0 5px 14px rgba(0,0,0,.08);
+}
+.lifeat-shell .tool-item-check {
+  width:24px;
+  height:24px;
+  display:grid;
+  place-items:center;
+  flex:0 0 auto;
+  border:1px solid rgba(210,191,204,.38) !important;
+  border-radius:50% !important;
+  color:#d0b8c7;
+  font-size:13px;
+}
+.lifeat-shell .tool-item-copy { flex:1; }
+.lifeat-shell .tool-item-copy strong { font-size:13px; font-weight:600; }
+.lifeat-shell .tool-item-copy small { color:#929ba5; }
+.lifeat-shell .tool-item-edit,
+.lifeat-shell .tool-item-delete { width:26px; height:26px; display:grid; place-items:center; border-radius:7px; }
+.lifeat-shell .tool-item-edit:hover { background:rgba(255,255,255,.08); }
+
+.lifeat-shell .calendar-panel-content {
+  padding:16px;
+  scrollbar-width:thin;
+  scrollbar-color:#ffffff26 transparent;
+}
+.lifeat-shell .calendar-eyebrow {
+  color:#9da6af !important;
+  font-size:10px !important;
+  text-transform:uppercase;
+  letter-spacing:1.1px;
+}
+.lifeat-shell .calendar-month-row strong { font-family:Georgia,'Times New Roman',serif; font-size:18px; font-weight:500; text-transform:capitalize; }
+.lifeat-shell .calendar-nav button { height:32px; border-radius:8px; border-color:rgba(255,255,255,.09); }
+.lifeat-shell .calendar-week-strip { gap:5px; margin:16px 0; }
+.lifeat-shell .calendar-day { min-height:64px; justify-content:center; border-radius:11px; background:rgba(255,255,255,.035); }
+.lifeat-shell .calendar-day strong { font-family:Georgia,'Times New Roman',serif; font-size:18px; }
+.lifeat-shell .calendar-day-active {
+  border-color:rgba(206,184,198,.38);
+  background:linear-gradient(150deg,rgba(190,158,178,.25),rgba(130,111,132,.12));
+  box-shadow:0 8px 18px rgba(0,0,0,.12);
+}
+.lifeat-shell .calendar-agenda-heading { padding:10px 2px; border:0; }
+.lifeat-shell .calendar-agenda-heading strong { font-family:Georgia,'Times New Roman',serif; font-size:16px; font-weight:500; }
+.lifeat-shell .calendar-event-list { max-height:220px; gap:6px; }
+.lifeat-shell .calendar-event {
+  min-height:48px;
+  padding:5px 8px;
+  border:1px solid rgba(255,255,255,.055);
+  border-radius:10px;
+  background:rgba(255,255,255,.035);
+}
+.lifeat-shell .calendar-event-mark { height:28px; }
+.lifeat-shell .calendar-event strong { font-size:13px; }
+.lifeat-shell .calendar-add-form { margin-top:12px; padding:8px; border-radius:12px; background:rgba(255,255,255,.025); }
+.lifeat-shell .calendar-add-form input { height:38px; border-radius:8px; background:rgba(11,14,18,.58); }
+.lifeat-shell .calendar-add-form button { width:38px; border-radius:8px; background:linear-gradient(135deg,#b4a0ad,#887689); }
+
+.lifeat-shell .timer-panel-content { padding:16px; }
+.lifeat-shell .timer-plan-card {
+  min-height:88px;
+  padding:14px;
+  border-radius:13px;
+  border-color:rgba(218,185,145,.16);
+  background:linear-gradient(135deg,rgba(205,170,129,.15),rgba(255,255,255,.035));
+}
+.lifeat-shell .timer-plan-card>span { width:42px; height:42px; border-radius:12px; }
+.lifeat-shell .timer-plan-card strong { font-family:Georgia,'Times New Roman',serif; font-size:15px; font-weight:500; }
+.lifeat-shell .timer-stats-grid { gap:7px; margin:12px 0 16px; }
+.lifeat-shell .timer-stats-grid>div { min-height:76px; justify-content:center; border-radius:12px; background:rgba(255,255,255,.04); }
+.lifeat-shell .timer-stats-grid strong { font-family:Georgia,'Times New Roman',serif; font-size:24px; font-weight:500; }
+.lifeat-shell .timer-history-list { padding-top:3px; }
+.lifeat-shell .timer-history-row {
+  min-height:52px;
+  margin:4px 0;
+  padding:5px 8px;
+  border:1px solid rgba(255,255,255,.055);
+  border-radius:10px;
+  background:rgba(255,255,255,.025);
+}
+
+.lifeat-shell .timer-widget {
+  width:355px;
+  min-height:168px;
+  padding:10px 12px 7px;
+  border-radius:16px;
+  border-color:rgba(255,255,255,.14);
+  background:linear-gradient(145deg,rgba(38,43,50,.94),rgba(27,31,36,.94));
+  box-shadow:0 18px 45px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.04);
+}
+.lifeat-shell .timer-widget-top { height:32px; }
+.lifeat-shell .timer-profile {
+  gap:7px;
+  padding:0 7px;
+  color:#dfe3e6;
+  font-size:13px;
+  font-weight:600;
+}
+.lifeat-shell .timer-profile-dot { width:7px !important; height:7px; border-radius:50%; background:#9abda6; box-shadow:0 0 10px rgba(154,189,166,.55); }
+.lifeat-shell .timer-settings { width:30px; height:30px; border-radius:8px; }
+.lifeat-shell .timer-settings:hover { background:rgba(255,255,255,.08); }
+.lifeat-shell .timer-main { height:70px; gap:10px; }
+.lifeat-shell .timer-value {
+  font-family:Georgia,'Times New Roman',serif;
+  font-size:52px;
+  letter-spacing:-2px;
+  text-shadow:0 3px 18px rgba(255,255,255,.08);
+}
+.lifeat-shell .timer-start {
+  width:112px;
+  height:42px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(135deg,#c5b1bf,#9f899b);
+  color:#211d21;
+  font-family:Inter,'DM Sans',sans-serif;
+  font-size:14px;
+  font-weight:800;
+  box-shadow:0 8px 22px rgba(171,145,163,.18);
+}
+.lifeat-shell .timer-start:hover { background:linear-gradient(135deg,#d1bfca,#ad98a7); }
+.lifeat-shell .timer-reset { width:34px; height:34px; border-radius:50%; }
+.lifeat-shell .timer-reset:hover { background:rgba(255,255,255,.08); }
+.lifeat-shell .timer-modes { height:38px; gap:12px; }
+.lifeat-shell .timer-modes button {
+  min-width:76px;
+  height:29px;
+  padding:0 8px;
+  border-radius:9px;
+  font-family:Inter,'DM Sans',sans-serif;
+  font-size:12px;
+}
+.lifeat-shell .timer-modes button.mode-current { background:rgba(255,255,255,.09); color:#fff; text-shadow:none; }
+.lifeat-shell .timer-progress { height:3px; border-radius:999px; overflow:hidden; }
 .lifeat-shell.focus-mode .top-left > :not(.focus-select) { display:none; }
 .lifeat-shell.focus-mode .top-right,.lifeat-shell.focus-mode .tool-rail,.lifeat-shell.focus-mode .floating-panel,.lifeat-shell.focus-mode .scene-status { visibility:hidden; pointer-events:none; }
 .lifeat-shell.focus-mode .focus-select { border:1px solid #ffffff2a; background:#20252ce8; }
@@ -1693,4 +1920,863 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .lifeat-shell .favorite-button.favorite-pulse .favorite-icon { animation-duration:.01ms; }
+}
+
+/* Signature study environment */
+.lifeat-shell .scene-overlay {
+  background:
+    radial-gradient(circle at 72% 18%, rgba(245, 220, 188, .11), transparent 22%),
+    linear-gradient(180deg, rgba(11, 13, 18, .58), rgba(8, 10, 14, .12) 36%, rgba(8, 10, 13, .72));
+}
+.lifeat-shell .lifeat-topbar {
+  right: 14px;
+  left: 14px;
+  top: 12px;
+  height: 48px;
+  align-items: center;
+}
+.lifeat-shell .top-left {
+  height: 42px;
+  padding: 4px;
+  border-radius: 14px;
+  border-color: rgba(255, 255, 255, .16);
+  background: rgba(24, 28, 34, .78);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, .22);
+}
+.lifeat-shell .focus-select {
+  min-width: 116px;
+  height: 34px;
+  border-radius: 10px;
+  font-family: Inter, 'DM Sans', sans-serif;
+  font-weight: 700;
+}
+.lifeat-shell .expand-icon {
+  height: 34px;
+  border-radius: 10px;
+}
+.lifeat-shell .signup-button,
+.lifeat-shell .login-button {
+  height: 34px;
+  border-radius: 10px;
+}
+.lifeat-shell .signup-button {
+  background: linear-gradient(135deg, #dcc4a4, #bd9c79);
+  color: #25211d;
+  box-shadow: 0 8px 20px rgba(197, 164, 128, .16);
+}
+
+.lifeat-shell .tool-rail {
+  left: 12px;
+  top: 70px;
+  width: 76px;
+  bottom: 18px;
+  gap: 8px;
+  z-index: 9;
+}
+.lifeat-shell .rail-group {
+  padding: 7px 5px;
+  border-radius: 18px;
+  border-color: rgba(255, 255, 255, .13);
+  background: rgba(24, 28, 34, .86);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .25);
+  backdrop-filter: blur(20px);
+}
+.lifeat-shell .rail-tool {
+  height: 56px;
+  border-radius: 13px;
+  gap: 4px;
+  transition: transform .18s ease, background .18s ease, color .18s ease;
+}
+.lifeat-shell .rail-tool:hover {
+  transform: translateX(2px);
+  background: rgba(255, 255, 255, .08);
+}
+.lifeat-shell .rail-tool.rail-active {
+  background: linear-gradient(145deg, rgba(226, 202, 169, .28), rgba(174, 145, 151, .18));
+  color: #f1dfc8;
+  box-shadow: inset 0 0 0 1px rgba(241, 219, 190, .16);
+}
+.lifeat-shell .rail-tool.rail-active .rail-symbol,
+.lifeat-shell .rail-tool.rail-active > span:last-child {
+  color: #f2dec2;
+}
+
+.lifeat-shell .floating-panel {
+  left: 100px;
+  top: 70px;
+  bottom: 96px;
+  width: 390px;
+  border-radius: 20px;
+  border-color: rgba(255, 255, 255, .16);
+  background:
+    linear-gradient(145deg, rgba(40, 44, 50, .94), rgba(20, 23, 28, .94));
+  box-shadow: 0 24px 65px rgba(0, 0, 0, .42), inset 0 1px rgba(255, 255, 255, .06);
+  backdrop-filter: blur(24px);
+}
+.lifeat-shell .utility-heading,
+.lifeat-shell .panel-tabs {
+  border-bottom-color: rgba(240, 225, 204, .10);
+}
+.lifeat-shell .utility-heading {
+  height: 52px;
+  min-height: 52px;
+  padding: 0 18px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -.2px;
+}
+.lifeat-shell .utility-heading button {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .04);
+}
+
+.lifeat-shell .calendar-panel-content,
+.lifeat-shell .timer-panel-content {
+  padding: 16px 18px 18px;
+}
+.lifeat-shell .calendar-month-row strong {
+  font-size: 21px;
+  letter-spacing: -.5px;
+}
+.lifeat-shell .calendar-nav button {
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .055);
+}
+.lifeat-shell .calendar-week-strip {
+  gap: 6px;
+  margin: 18px 0;
+}
+.lifeat-shell .calendar-day {
+  min-height: 68px;
+  border-radius: 13px;
+  border-color: rgba(255, 255, 255, .055);
+  background: rgba(255, 255, 255, .035);
+}
+.lifeat-shell .calendar-day strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+}
+.lifeat-shell .calendar-day-active {
+  border-color: rgba(231, 205, 167, .42);
+  background: linear-gradient(150deg, rgba(221, 191, 151, .28), rgba(181, 145, 151, .14));
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .15);
+}
+.lifeat-shell .calendar-agenda-heading {
+  margin-top: 2px;
+  padding: 11px 3px;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.lifeat-shell .calendar-event {
+  min-height: 52px;
+  grid-template-columns: 6px 40px 20px minmax(0, 1fr) 22px;
+  border-radius: 12px;
+  margin-bottom: 5px;
+  border: 1px solid rgba(255, 255, 255, .065);
+  background: rgba(255, 255, 255, .04);
+}
+.lifeat-shell .calendar-empty {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-height: 126px;
+  align-content: center;
+  margin: 7px 0;
+  border: 1px dashed rgba(228, 208, 178, .14);
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 20%, rgba(220, 191, 151, .07), transparent 48%);
+}
+.lifeat-shell .calendar-empty-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(221, 193, 154, .12);
+  color: #dfc6a3;
+  font-size: 16px;
+}
+.lifeat-shell .calendar-empty strong {
+  color: #dde0e3;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+.lifeat-shell .calendar-empty small {
+  color: #89939d;
+  font-size: 12px;
+}
+.lifeat-shell .calendar-add-form {
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, .07);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .025);
+}
+.lifeat-shell .calendar-add-form input {
+  height: 40px;
+  border-radius: 9px;
+  background: rgba(10, 12, 16, .50);
+}
+.lifeat-shell .calendar-add-form button {
+  width: 40px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #dfc5a2, #b49372);
+  color: #2a251f;
+}
+
+.lifeat-shell .utility-task-summary {
+  margin: 14px 18px 12px;
+  padding: 14px;
+  border-radius: 14px;
+  border-color: rgba(226, 205, 176, .10);
+  background: linear-gradient(135deg, rgba(220, 191, 151, .11), rgba(255, 255, 255, .025));
+}
+.lifeat-shell .utility-task-summary > div:first-child strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 19px;
+  font-weight: 500;
+}
+.lifeat-shell .tool-create-form {
+  margin: 0 18px 10px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .025);
+}
+.lifeat-shell .tool-create-form input,
+.lifeat-shell .tool-create-form textarea {
+  min-height: 40px;
+  border-radius: 9px;
+  background: rgba(10, 12, 16, .50);
+}
+.lifeat-shell .tool-create-form button {
+  min-height: 40px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #dfc5a2, #b49372);
+  color: #2a251f;
+}
+.lifeat-shell .tool-data-row {
+  margin: 6px 18px;
+  min-height: 62px;
+  padding: 10px 11px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, .038);
+  border-color: rgba(255, 255, 255, .065);
+}
+.lifeat-shell .tool-item-check {
+  width: 26px;
+  height: 26px;
+  border-color: rgba(225, 201, 169, .46) !important;
+  color: #e4cba9;
+}
+
+.lifeat-shell .timer-widget {
+  top: auto;
+  right: 16px;
+  bottom: 82px;
+  width: 360px;
+  min-height: 320px;
+  padding: 12px;
+  border-radius: 22px;
+  border-color: rgba(239, 216, 183, .16);
+  background:
+    radial-gradient(circle at 50% 48%, rgba(225, 196, 159, .09), transparent 34%),
+    linear-gradient(145deg, rgba(43, 47, 53, .96), rgba(21, 24, 29, .96));
+  box-shadow: 0 24px 65px rgba(0, 0, 0, .38), inset 0 1px rgba(255, 255, 255, .055);
+}
+.lifeat-shell .timer-widget-top {
+  height: 44px;
+  padding: 0 4px;
+}
+.lifeat-shell .timer-profile {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 5px;
+}
+.lifeat-shell .timer-profile-dot {
+  width: 9px !important;
+  height: 9px;
+  border-radius: 50%;
+  background: #9dc1a6;
+  box-shadow: 0 0 14px rgba(157, 193, 166, .64);
+}
+.lifeat-shell .timer-profile > span:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+.lifeat-shell .timer-profile small {
+  color: #8f999f;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.lifeat-shell .timer-profile strong {
+  color: #edf0ef;
+  font-size: 12px;
+  font-weight: 700;
+}
+.lifeat-shell .timer-settings {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+.lifeat-shell .timer-main {
+  height: 224px;
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 8px;
+  padding-top: 2px;
+}
+.lifeat-shell .timer-dial {
+  position: relative;
+  width: 158px;
+  height: 158px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(29, 33, 38, 1) 58%, transparent 59%),
+    conic-gradient(from -90deg, #dcc39d var(--timer-progress), rgba(255, 255, 255, .08) 0);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .18), inset 0 0 0 1px rgba(255, 255, 255, .04);
+}
+.lifeat-shell .timer-dial::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(255, 255, 255, .055);
+  border-radius: 50%;
+}
+.lifeat-shell .timer-dial-running {
+  box-shadow: 0 14px 38px rgba(0, 0, 0, .18), 0 0 32px rgba(221, 195, 157, .09);
+}
+.lifeat-shell .timer-dial-mode {
+  position: relative;
+  z-index: 1;
+  color: #bda78a;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+}
+.lifeat-shell .timer-value {
+  position: relative;
+  z-index: 1;
+  width: auto;
+  flex: none;
+  margin: 2px 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -2px;
+  text-align: center;
+}
+.lifeat-shell .timer-dial-subtitle {
+  position: relative;
+  z-index: 1;
+  color: #87919a;
+  font-size: 9px;
+}
+.lifeat-shell .timer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  justify-content: center;
+}
+.lifeat-shell .timer-start {
+  width: 138px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ead3b2, #c0a17e);
+  color: #2b2722;
+  font-family: Inter, 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(193, 161, 125, .16);
+}
+.lifeat-shell .timer-start span {
+  font-size: 11px;
+}
+.lifeat-shell .timer-reset {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .055);
+  color: #c7cdd2;
+  font-size: 19px;
+}
+.lifeat-shell .timer-modes {
+  height: 38px;
+  margin: 0 12px;
+  border: 1px solid rgba(255, 255, 255, .06);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .025);
+}
+.lifeat-shell .timer-modes button {
+  height: 30px;
+  min-width: 78px;
+  border-radius: 8px;
+  font-family: Inter, 'DM Sans', sans-serif;
+  font-size: 11px;
+}
+.lifeat-shell .timer-modes button.mode-current {
+  background: rgba(221, 195, 157, .14);
+  color: #ead7bb;
+  box-shadow: inset 0 0 0 1px rgba(221, 195, 157, .12);
+}
+.lifeat-shell .timer-progress {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .lifeat-shell .tool-rail {
+    left: 7px;
+    width: 62px;
+  }
+  .lifeat-shell .floating-panel {
+    left: 77px;
+  }
+  .lifeat-shell .timer-widget {
+    right: 8px;
+    width: 300px;
+  }
+}
+
+/* Cinematic finishing pass */
+.lifeat-shell::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 300px at 82% 48%, rgba(229, 190, 140, .09), transparent 68%),
+    radial-gradient(380px 260px at 14% 82%, rgba(144, 173, 191, .08), transparent 72%);
+}
+.lifeat-shell::after {
+  content: '';
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  pointer-events: none;
+  opacity: .12;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+}
+.lifeat-shell .scene-overlay {
+  background:
+    linear-gradient(90deg, rgba(5, 7, 11, .18), transparent 22%, transparent 74%, rgba(5, 7, 11, .30)),
+    radial-gradient(circle at 82% 45%, rgba(237, 196, 145, .11), transparent 24%),
+    linear-gradient(180deg, rgba(8, 10, 14, .50), transparent 32%, transparent 66%, rgba(7, 9, 12, .66));
+}
+.lifeat-shell .lifeat-topbar {
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .12));
+}
+.lifeat-shell .top-left {
+  background: rgba(22, 25, 30, .74);
+  border-color: rgba(255, 255, 255, .18);
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, .24),
+    inset 0 1px rgba(255, 255, 255, .055);
+  backdrop-filter: blur(22px) saturate(130%);
+}
+.lifeat-shell .focus-select {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .025));
+}
+.lifeat-shell .rail-group {
+  background: rgba(20, 23, 28, .82);
+  border-color: rgba(255, 255, 255, .16);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, .30),
+    inset 0 1px rgba(255, 255, 255, .055);
+  backdrop-filter: blur(24px) saturate(125%);
+}
+.lifeat-shell .rail-tool {
+  color: #bdc4ca;
+}
+.lifeat-shell .rail-tool.rail-active {
+  color: #fff5e8;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 229, 190, .16), transparent 62%),
+    linear-gradient(145deg, rgba(217, 183, 144, .28), rgba(166, 120, 126, .16));
+  box-shadow:
+    inset 0 0 0 1px rgba(240, 211, 170, .22),
+    0 8px 20px rgba(0, 0, 0, .16);
+  transform: translateY(-1px);
+}
+.lifeat-shell .rail-tool.rail-active::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  width: 3px;
+  height: 24px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #f3dab5, #c99a83);
+  box-shadow: 0 0 12px rgba(243, 218, 181, .38);
+}
+.lifeat-shell .rail-tool {
+  position: relative;
+}
+.lifeat-shell .floating-panel {
+  background:
+    linear-gradient(145deg, rgba(42, 47, 54, .94), rgba(16, 19, 23, .96));
+  border-color: rgba(255, 255, 255, .17);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, .46),
+    12px 0 44px rgba(0, 0, 0, .10),
+    inset 0 1px rgba(255, 255, 255, .065);
+  backdrop-filter: blur(26px) saturate(125%);
+}
+.lifeat-shell .utility-heading {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent);
+}
+.lifeat-shell .calendar-week-strip,
+.lifeat-shell .timer-stats-grid,
+.lifeat-shell .utility-task-summary,
+.lifeat-shell .calendar-add-form,
+.lifeat-shell .tool-create-form {
+  transition: border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.lifeat-shell .calendar-day,
+.lifeat-shell .tool-data-row,
+.lifeat-shell .timer-stats-grid > div {
+  transition: transform .18s ease, background .18s ease, border-color .18s ease;
+}
+.lifeat-shell .calendar-day:hover,
+.lifeat-shell .tool-data-row:hover,
+.lifeat-shell .timer-stats-grid > div:hover {
+  transform: translateY(-2px);
+  border-color: rgba(230, 205, 171, .17);
+  background: rgba(255, 255, 255, .055);
+}
+.lifeat-shell .calendar-day-active {
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255, 231, 193, .13), transparent 70%),
+    linear-gradient(150deg, rgba(220, 188, 147, .30), rgba(166, 120, 126, .16));
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, .16),
+    inset 0 0 0 1px rgba(242, 216, 177, .08);
+  transform: translateY(-2px);
+}
+.lifeat-shell .calendar-empty {
+  background:
+    radial-gradient(circle at 50% 24%, rgba(223, 194, 154, .10), transparent 42%),
+    rgba(255, 255, 255, .018);
+  border-color: rgba(230, 205, 172, .16);
+}
+.lifeat-shell .calendar-empty-icon {
+  box-shadow: 0 8px 20px rgba(207, 175, 132, .10);
+}
+
+.lifeat-shell .timer-widget {
+  width: 380px;
+  min-height: 330px;
+  bottom: 86px;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(226, 195, 154, .11), transparent 38%),
+    radial-gradient(circle at 100% 0%, rgba(165, 132, 142, .10), transparent 30%),
+    linear-gradient(145deg, rgba(46, 51, 57, .97), rgba(17, 20, 24, .97));
+  border-color: rgba(244, 218, 183, .20);
+  box-shadow:
+    0 30px 78px rgba(0, 0, 0, .48),
+    0 8px 24px rgba(0, 0, 0, .22),
+    inset 0 1px rgba(255, 255, 255, .075);
+  backdrop-filter: blur(28px) saturate(128%);
+}
+.lifeat-shell .timer-widget::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, .07), transparent 20%, transparent 82%, rgba(238, 206, 168, .05));
+  pointer-events: none;
+}
+.lifeat-shell .timer-profile small {
+  letter-spacing: 1.25px;
+}
+.lifeat-shell .timer-profile-dot {
+  width: 8px !important;
+  height: 8px;
+  animation: focus-pulse 2.4s ease-in-out infinite;
+}
+@keyframes focus-pulse {
+  50% { box-shadow: 0 0 16px rgba(157, 193, 166, .82); transform: scale(1.12); }
+}
+.lifeat-shell .timer-dial {
+  width: 170px;
+  height: 170px;
+  background:
+    radial-gradient(circle, rgba(27, 31, 36, 1) 57%, transparent 58%),
+    conic-gradient(from -90deg, #ebcfaa var(--timer-progress), rgba(255, 255, 255, .09) 0);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, .24),
+    0 0 32px rgba(229, 202, 165, .06),
+    inset 0 0 0 1px rgba(255, 255, 255, .055);
+}
+.lifeat-shell .timer-dial::before {
+  content: '';
+  position: absolute;
+  inset: 15px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .15) 0deg .7deg, transparent .7deg 15deg);
+  mask: radial-gradient(circle, transparent 76%, #000 77%, #000 79%, transparent 80%);
+  opacity: .50;
+}
+.lifeat-shell .timer-dial::after {
+  inset: 7px;
+  border-color: rgba(255, 255, 255, .07);
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, .16);
+}
+.lifeat-shell .timer-dial-running {
+  animation: dial-breathe 3.6s ease-in-out infinite;
+}
+@keyframes dial-breathe {
+  50% { box-shadow: 0 18px 44px rgba(0, 0, 0, .24), 0 0 38px rgba(229, 202, 165, .12); }
+}
+.lifeat-shell .timer-value {
+  font-size: 46px;
+  text-shadow: 0 4px 20px rgba(255, 255, 255, .07);
+}
+.lifeat-shell .timer-start {
+  background: linear-gradient(135deg, #efdab9, #c6a77f);
+  box-shadow:
+    0 12px 28px rgba(194, 161, 119, .20),
+    inset 0 1px rgba(255, 255, 255, .35);
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.lifeat-shell .timer-start:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow: 0 14px 32px rgba(194, 161, 119, .28);
+}
+.lifeat-shell .timer-reset {
+  transition: transform .18s ease, background .18s ease;
+}
+.lifeat-shell .timer-reset:hover {
+  transform: rotate(-20deg);
+  background: rgba(255, 255, 255, .09);
+}
+.lifeat-shell .timer-modes {
+  background: rgba(8, 10, 13, .28);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .025);
+}
+.lifeat-shell .timer-modes button.mode-current {
+  background: linear-gradient(135deg, rgba(231, 205, 168, .20), rgba(170, 130, 134, .12));
+  color: #f1ddb9;
+  box-shadow: inset 0 0 0 1px rgba(230, 204, 169, .14);
+}
+.lifeat-shell .scene-status {
+  bottom: 22px;
+  left: 122px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, .10);
+  border-radius: 999px;
+  background: rgba(16, 19, 23, .48);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .16);
+  backdrop-filter: blur(14px);
+}
+.lifeat-shell .chat-fab {
+  right: 16px;
+  bottom: 16px;
+  border-radius: 14px;
+  background: rgba(25, 29, 34, .86);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .28);
+  backdrop-filter: blur(18px);
+}
+
+.lifeat-shell .calendar-panel-content {
+  font-family: Inter, 'DM Sans', system-ui, sans-serif;
+  font-synthesis: none;
+}
+.lifeat-shell .calendar-agenda-heading {
+  font-family: inherit;
+}
+.lifeat-shell .calendar-month-row strong,
+.lifeat-shell .calendar-day strong,
+.lifeat-shell .calendar-agenda-heading strong,
+.lifeat-shell .calendar-empty strong {
+  font-family: inherit;
+  font-weight: 600;
+}
+.lifeat-shell .calendar-month-row strong {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.lifeat-shell .calendar-agenda-heading strong {
+  font-size: 15px;
+}
+.lifeat-shell .calendar-nav button:last-child {
+  min-width: 34px;
+  padding: 0;
+}
+.lifeat-shell .calendar-nav button:disabled {
+  cursor: wait;
+  opacity: .55;
+}
+.lifeat-shell .calendar-agenda-heading span {
+  color: #a6afb8;
+  font-size: 11px;
+}
+.lifeat-shell .task-toolbar {
+  display: grid;
+  gap: 9px;
+  padding: 0 18px 9px;
+}
+.lifeat-shell .task-search {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, .09);
+  border-radius: 9px;
+  background: rgba(10, 12, 16, .42);
+  color: #a9b0b8;
+}
+.lifeat-shell .task-search span {
+  font-size: 19px;
+}
+.lifeat-shell .task-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #edf0f3;
+  font-size: 12px;
+}
+.lifeat-shell .task-search input::placeholder { color: #84909a; }
+.lifeat-shell .task-filter-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lifeat-shell .task-filter-tabs::-webkit-scrollbar { display:none; }
+.lifeat-shell .task-filter-tabs button {
+  min-height: 29px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #9fa8b0;
+  font-size: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lifeat-shell .task-filter-tabs button span {
+  min-width: 16px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .07);
+  color: #bdc4ca;
+  font-size: 9px;
+  text-align: center;
+}
+.lifeat-shell .task-filter-tabs button.task-filter-active {
+  border-color: rgba(229, 201, 165, .16);
+  background: rgba(225, 197, 160, .11);
+  color: #ead5b6;
+}
+.lifeat-shell .task-filter-tabs button.task-filter-active span {
+  background: rgba(225, 197, 160, .15);
+  color: #efdcbf;
+}
+.lifeat-shell .task-chip-overdue { background:#de8d79; }
+.lifeat-shell .task-summary-chips { gap:4px; }
+.lifeat-shell .tool-item-copy .task-deadline {
+  color: #b8c0c7;
+  font-size: 10px;
+}
+.lifeat-shell .tool-item-copy .task-deadline-overdue {
+  color: #eea28f;
+}
+.lifeat-shell .tool-item-copy .task-deadline-none {
+  color: #7f8a94;
+}
+.lifeat-shell .tool-edit-form .task-edit-deadline {
+  display: grid;
+  gap: 4px;
+  color: #aeb6be;
+  font-size: 11px;
+}
+.lifeat-shell .tool-edit-form .task-clear-deadline {
+  justify-self: start;
+  padding: 4px 7px;
+  border: 1px solid rgba(255, 255, 255, .11);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .035);
+  color: #c7b1a4;
+  font-size: 10px;
+}
+.lifeat-shell .timer-history-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.lifeat-shell .timer-history-heading button {
+  width: 29px;
+  height: 29px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .04);
+  color: #d3c2ab;
+  font-size: 16px;
+  cursor: pointer;
+}
+.lifeat-shell .timer-history-heading button:disabled { opacity:.55; cursor:wait; }
+.lifeat-shell .timer-sync-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 2px 0;
+  padding: 8px 9px;
+  border: 1px solid rgba(227, 173, 133, .18);
+  border-radius: 9px;
+  background: rgba(227, 173, 133, .07);
+  color: #e5b99a;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.lifeat-shell .timer-sync-note button {
+  flex: 0 0 auto;
+  padding: 5px 7px;
+  border: 1px solid rgba(227, 200, 166, .2);
+  border-radius: 6px;
+  background: rgba(227, 200, 166, .1);
+  color: #f1d7b7;
+  font-size: 10px;
+  cursor: pointer;
+}
+@media (max-width: 480px) {
+  .lifeat-shell .timer-widget {
+    width: min(330px, calc(100vw - 88px));
+    min-height: 300px;
+    bottom: 72px;
+  }
+  .lifeat-shell .timer-main { height: 208px; }
+  .lifeat-shell .timer-dial { width: 150px; height: 150px; }
+  .lifeat-shell .timer-value { font-size: 41px; }
+  .lifeat-shell .timer-modes { margin: 0 2px; }
+  .lifeat-shell .timer-modes button { min-width: 0; padding: 0 7px; font-size: 10px; }
 }

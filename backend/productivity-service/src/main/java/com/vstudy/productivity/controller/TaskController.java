@@ -23,10 +23,11 @@ public class TaskController {
     @PatchMapping("/{id}") public ResponseEntity<ApiResponse<?>> update(@RequestHeader(value="Authorization",required=false) String auth,@PathVariable("id") Long id,@RequestBody TaskRequest request){
         Long userId=identity.requireUserId(auth); Task task=tasks.findByIdAndUserId(id,userId).orElse(null);if(task==null)return notFound();
         String title=request.title()==null?task.getTitle():request.title().trim();if(title.isBlank()||title.length()>200)return bad("Tiêu đề cần có từ 1 đến 200 ký tự.");
-        task.update(title,request.description()==null?task.getDescription():request.description(),request.dueDate()==null?task.getDueDate():request.dueDate(),request.status()==null?task.getStatus():request.status());return ResponseEntity.ok(ApiResponse.ok(tasks.save(task)));
+        LocalDateTime dueDate=Boolean.TRUE.equals(request.clearDueDate())?null:request.dueDate()==null?task.getDueDate():request.dueDate();
+        task.update(title,request.description()==null?task.getDescription():request.description(),dueDate,request.status()==null?task.getStatus():request.status());return ResponseEntity.ok(ApiResponse.ok(tasks.save(task)));
     }
     @DeleteMapping("/{id}") public ResponseEntity<ApiResponse<?>> delete(@RequestHeader(value="Authorization",required=false) String auth,@PathVariable("id") Long id){Long userId=identity.requireUserId(auth);Task task=tasks.findByIdAndUserId(id,userId).orElse(null);if(task==null)return notFound();tasks.delete(task);return ResponseEntity.ok(ApiResponse.ok(null));}
     private ResponseEntity<ApiResponse<?>> bad(String message){return ResponseEntity.badRequest().body(ApiResponse.error(message));}
     private ResponseEntity<ApiResponse<?>> notFound(){return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.error("Không tìm thấy công việc."));}
-    public record TaskRequest(String title,String description,LocalDateTime dueDate,Task.Status status){}
+    public record TaskRequest(String title,String description,LocalDateTime dueDate,Task.Status status,Boolean clearDueDate){}
 }

@@ -72,7 +72,9 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
 
   const toolItems = useToolItems(activeTool, Boolean(session));
   const handleTimerComplete = useCallback(
-    () => notify('Phiên tập trung hoàn tất. Nghỉ một chút nhé!'),
+    (mode) => notify(mode === 'Pomodoro'
+      ? 'Phiên tập trung hoàn tất. Nghỉ một chút nhé!'
+      : 'Thời gian nghỉ đã hết. Sẵn sàng quay lại tập trung chưa?'),
     [notify],
   );
   const timer = usePomodoroTimer(handleTimerComplete, Boolean(session));
@@ -329,6 +331,9 @@ export default function UserApp({ session, onOpenAuth, onOpenAdmin, onLogout, on
         mode={timer.mode}
         seconds={timer.seconds}
         isRunning={timer.isRunning}
+        isStarting={timer.isStarting}
+        syncError={timer.syncError}
+        onRetrySync={timer.retrySync}
         onReset={timer.reset}
         onSelectMode={timer.selectMode}
         onStartOrPause={timer.startOrPause}
