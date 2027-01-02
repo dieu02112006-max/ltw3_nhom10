@@ -37,13 +37,13 @@ export default function TimerWidget({
   }
 
   return (
-    <section className="timer-widget" aria-label="Pomodoro timer">
+    <section className="timer-widget" data-mode={mode} aria-label="Pomodoro timer">
       <div className="timer-widget-top">
         <button className="timer-profile">
           <span className="timer-profile-dot" />
           <span>
-            <small>{focusTask ? 'ĐANG TẬP TRUNG VÀO' : 'PHIÊN TẬP TRUNG'}</small>
-            <strong>{focusTask?.title ?? (isRunning ? 'Đang chạy' : 'Sẵn sàng')}</strong>
+            <small>{mode === 'Pomodoro' ? (focusTask ? 'ĐANG TẬP TRUNG VÀO' : 'PHIÊN TẬP TRUNG') : 'THỜI GIAN NGHỈ'}</small>
+            <strong>{mode === 'Pomodoro' ? focusTask?.title ?? (isRunning ? 'Đang chạy' : 'Sẵn sàng') : mode === 'Short Break' ? 'Nghỉ ngắn' : 'Nghỉ dài'}</strong>
           </span>
         </button>
 

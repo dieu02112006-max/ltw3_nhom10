@@ -34,7 +34,10 @@ export default function UtilityPanel({
   const title = navGroups.flat().find((item) => item.id === activeTool)?.label ?? 'Tools';
 
   return (
-    <section className="floating-panel utility-panel">
+    <section
+      className={`floating-panel utility-panel ${activeTool === 'tasks' ? 'utility-panel-tasks' : ''}`}
+      data-tool={activeTool}
+    >
       <div className="utility-heading">
         <strong>{title}</strong>
         <button onClick={onClose} aria-label="Close panel">
@@ -93,6 +96,7 @@ function ToolItems({ activeTool, items, session, onOpenAuth, onFocusTask }) {
   const completedTasks = isTasks ? records.filter((item) => item.status === 'DONE').length : 0;
   const openTasks = isTasks ? records.length - completedTasks : 0;
   const overdueTasks = isTasks ? records.filter((item) => item.status !== 'DONE' && item.dueDate && new Date(item.dueDate).getTime() < Date.now()).length : 0;
+  const completionRate = records.length ? Math.round((completedTasks / records.length) * 100) : 0;
   const visibleRecords = useMemo(() => {
     if (!isTasks) return records;
     const query = taskSearch.trim().toLocaleLowerCase('vi');
@@ -170,6 +174,9 @@ function ToolItems({ activeTool, items, session, onOpenAuth, onFocusTask }) {
         <div className="utility-task-summary">
           <div><span>Tổng quan công việc</span><strong>{records.length} công việc</strong></div>
           <div className="task-summary-chips"><span><i className="task-chip-open" />{openTasks} cần làm</span><span><i className="task-chip-overdue" />{overdueTasks} quá hạn</span><span><i className="task-chip-done" />{completedTasks} hoàn tất</span></div>
+          <div className="task-summary-progress" role="progressbar" aria-label="Tiến độ hoàn thành công việc" aria-valuemin={0} aria-valuemax={100} aria-valuenow={completionRate}>
+            <span><i style={{ width: `${completionRate}%` }} /></span><small>{completionRate}% hoàn tất</small>
+          </div>
         </div>
       ) : (
         <div className="utility-subtitle">Ghi chú của bạn</div>

@@ -2938,3 +2938,708 @@
   .lifeat-shell .calendar-view-toggle button { min-width: 36px; }
   .lifeat-shell .timer-profile > span:last-child { max-width: 165px; }
 }
+
+/* Fresh midnight palette for Cal, Timer, and Tasks */
+.lifeat-shell {
+  --fresh-mint: #81ead0;
+  --fresh-blue: #a7ccff;
+}
+
+.lifeat-shell .floating-panel.utility-panel {
+  border-color: rgba(155, 202, 227, .19);
+  background:
+    radial-gradient(circle at 92% 0%, rgba(107, 147, 207, .13), transparent 33%),
+    linear-gradient(150deg, rgba(29, 39, 52, .97), rgba(13, 20, 29, .98));
+  box-shadow: 0 30px 84px rgba(0, 0, 0, .52), inset 0 1px rgba(222, 241, 255, .07);
+}
+
+.lifeat-shell .floating-panel.utility-panel[data-tool="calendar"] {
+  border-top: 2px solid #81ead0;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(92, 202, 171, .17), transparent 36%),
+    linear-gradient(150deg, rgba(25, 42, 49, .97), rgba(13, 20, 29, .98));
+}
+
+.lifeat-shell .floating-panel.utility-panel[data-tool="tasks"] {
+  border-top: 2px solid #beaaff;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(157, 127, 224, .18), transparent 36%),
+    linear-gradient(150deg, rgba(34, 37, 57, .97), rgba(13, 20, 29, .98));
+}
+
+.lifeat-shell .floating-panel.utility-panel[data-tool="timer"] {
+  border-top: 2px solid #a7ccff;
+  background:
+    radial-gradient(circle at 92% 0%, rgba(107, 147, 207, .18), transparent 36%),
+    linear-gradient(150deg, rgba(29, 39, 57, .97), rgba(13, 20, 29, .98));
+}
+
+.lifeat-shell .utility-heading {
+  border-bottom-color: rgba(172, 211, 235, .10);
+  color: #edf7ff;
+  font-family: Inter, 'DM Sans', system-ui, sans-serif;
+  letter-spacing: .1px;
+}
+
+.lifeat-shell .utility-heading button {
+  border: 1px solid rgba(169, 204, 231, .12);
+  background: rgba(117, 159, 190, .08);
+  color: #b9d1e4;
+}
+
+.lifeat-shell .utility-panel[data-tool="calendar"] .utility-heading strong { color: #a6f4dc; }
+.lifeat-shell .utility-panel[data-tool="tasks"] .utility-heading strong { color: #d4c6ff; }
+.lifeat-shell .utility-panel[data-tool="timer"] .utility-heading strong { color: #c0dcff; }
+
+.lifeat-shell .calendar-panel-content {
+  scrollbar-color: rgba(129, 234, 208, .32) transparent;
+}
+
+.lifeat-shell .calendar-eyebrow {
+  color: var(--fresh-mint);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.7px;
+}
+
+.lifeat-shell .calendar-month-row strong {
+  color: #f1f7ff;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -.65px;
+}
+
+.lifeat-shell .calendar-view-toggle,
+.lifeat-shell .calendar-nav button {
+  border-color: rgba(173, 208, 232, .12);
+  background: rgba(4, 12, 20, .34);
+}
+
+.lifeat-shell .calendar-view-toggle button {
+  color: #98a9b9;
+}
+
+.lifeat-shell .calendar-view-toggle button.calendar-view-active {
+  background: linear-gradient(135deg, rgba(129, 234, 208, .20), rgba(167, 204, 255, .16));
+  color: #c5fff0;
+  box-shadow: inset 0 0 0 1px rgba(129, 234, 208, .18);
+}
+
+.lifeat-shell .calendar-nav button {
+  color: #c9d9e7;
+}
+
+.lifeat-shell .calendar-nav button:hover {
+  border-color: rgba(129, 234, 208, .28);
+  background: rgba(129, 234, 208, .10);
+  color: #dffff7;
+}
+
+.lifeat-shell .calendar-week-strip {
+  gap: 7px;
+}
+
+.lifeat-shell .calendar-day {
+  border-color: rgba(176, 210, 233, .08);
+  background: linear-gradient(155deg, rgba(146, 177, 209, .09), rgba(255, 255, 255, .025));
+}
+
+.lifeat-shell .calendar-day > span,
+.lifeat-shell .calendar-month-weekday {
+  color: #9eafbf;
+}
+
+.lifeat-shell .calendar-day strong {
+  color: #edf6ff;
+  font-family: Inter, 'DM Sans', system-ui, sans-serif;
+  font-weight: 650;
+}
+
+.lifeat-shell .calendar-day:hover {
+  border-color: rgba(129, 234, 208, .28);
+  background: rgba(129, 234, 208, .08);
+}
+
+.lifeat-shell .calendar-day-active {
+  border-color: rgba(129, 234, 208, .48);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(129, 234, 208, .22), transparent 70%),
+    linear-gradient(145deg, rgba(67, 156, 150, .25), rgba(96, 117, 190, .20));
+  box-shadow: inset 0 0 0 1px rgba(129, 234, 208, .10), 0 10px 22px rgba(0, 0, 0, .22);
+}
+
+.lifeat-shell .calendar-day-active > span,
+.lifeat-shell .calendar-day-active strong {
+  color: #e1fff7;
+}
+
+.lifeat-shell .calendar-day i,
+.lifeat-shell .calendar-month-day i {
+  background: var(--fresh-mint);
+  box-shadow: 0 0 8px rgba(129, 234, 208, .55);
+}
+
+.lifeat-shell .calendar-month-day.calendar-day-today:not(.calendar-day-active) {
+  border-color: rgba(167, 204, 255, .42);
+  background: rgba(167, 204, 255, .08);
+}
+
+.lifeat-shell .calendar-agenda-heading {
+  border-top: 1px solid rgba(173, 208, 232, .08);
+  border-bottom: 1px solid rgba(173, 208, 232, .08);
+  background: linear-gradient(90deg, rgba(129, 234, 208, .06), transparent 75%);
+}
+
+.lifeat-shell .calendar-agenda-heading strong {
+  color: #eaf5ff;
+  font-weight: 650;
+}
+
+.lifeat-shell .calendar-agenda-heading span {
+  color: #9db2c5;
+}
+
+.lifeat-shell .calendar-event {
+  border-color: rgba(173, 208, 232, .08);
+  background: linear-gradient(110deg, rgba(111, 162, 191, .10), rgba(255, 255, 255, .025));
+}
+
+.lifeat-shell .calendar-event-mark {
+  background: linear-gradient(180deg, var(--fresh-mint), #60a9c9);
+}
+
+.lifeat-shell .calendar-event time {
+  color: #a8c0d1;
+}
+
+.lifeat-shell .calendar-event strong {
+  color: #e4f0fa;
+}
+
+.lifeat-shell .calendar-empty {
+  border-color: rgba(129, 234, 208, .18);
+  background:
+    radial-gradient(circle at 50% 12%, rgba(129, 234, 208, .12), transparent 56%),
+    rgba(255, 255, 255, .02);
+}
+
+.lifeat-shell .calendar-empty-icon {
+  background: rgba(129, 234, 208, .13);
+  color: var(--fresh-mint);
+}
+
+.lifeat-shell .calendar-empty strong {
+  color: #dcecf5;
+}
+
+.lifeat-shell .calendar-add-form {
+  border-color: rgba(129, 234, 208, .13);
+  background: rgba(4, 12, 20, .30);
+}
+
+.lifeat-shell .calendar-add-form input {
+  border-color: rgba(173, 208, 232, .12);
+  background: rgba(4, 11, 18, .55);
+  color: #eaf5ff;
+}
+
+.lifeat-shell .calendar-add-form input:focus {
+  border-color: rgba(129, 234, 208, .55);
+  box-shadow: 0 0 0 3px rgba(129, 234, 208, .08);
+}
+
+.lifeat-shell .calendar-add-form button,
+.lifeat-shell .tool-create-form button {
+  background: linear-gradient(135deg, #8df0d4, #8db8f4);
+  color: #10222a;
+  box-shadow: 0 8px 20px rgba(86, 194, 175, .16);
+}
+
+.lifeat-shell .utility-panel-tasks .utility-task-summary {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
+  margin-top: 14px;
+  border-color: rgba(167, 204, 255, .16);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(167, 204, 255, .13), transparent 45%),
+    linear-gradient(130deg, rgba(69, 134, 151, .13), rgba(119, 101, 180, .10));
+}
+
+.lifeat-shell .utility-panel-tasks .utility-task-summary > div:first-child span {
+  color: #9db5c7;
+  letter-spacing: 1.1px;
+}
+
+.lifeat-shell .utility-panel-tasks .utility-task-summary > div:first-child strong {
+  color: #eff8ff;
+  font-family: Inter, 'DM Sans', system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.lifeat-shell .utility-panel-tasks .task-summary-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-content: stretch;
+  gap: 5px;
+}
+
+.lifeat-shell .utility-panel-tasks .task-summary-chips span {
+  justify-content: center;
+  white-space: nowrap;
+  padding: 5px 7px;
+  border: 1px solid rgba(174, 210, 232, .10);
+  border-radius: 999px;
+  background: rgba(5, 13, 22, .23);
+  color: #b8cad8;
+  font-size: 10px;
+}
+
+.lifeat-shell .utility-panel-tasks .task-chip-open { background: var(--fresh-mint); }
+.lifeat-shell .utility-panel-tasks .task-chip-overdue { background: #ff9e9e; }
+.lifeat-shell .utility-panel-tasks .task-chip-done { background: #a99aff; }
+
+.lifeat-shell .utility-panel-tasks .task-toolbar {
+  gap: 10px;
+}
+
+.lifeat-shell .utility-panel-tasks .task-search {
+  border-color: rgba(173, 208, 232, .12);
+  background: rgba(4, 12, 20, .38);
+}
+
+.lifeat-shell .utility-panel-tasks .task-search:focus-within {
+  border-color: rgba(129, 234, 208, .42);
+  box-shadow: 0 0 0 3px rgba(129, 234, 208, .06);
+}
+
+.lifeat-shell .utility-panel-tasks .task-search input {
+  color: #eaf5ff;
+}
+
+.lifeat-shell .utility-panel-tasks .task-filter-tabs button {
+  border-color: rgba(173, 208, 232, .08);
+  background: rgba(255, 255, 255, .025);
+  color: #a8bac8;
+}
+
+.lifeat-shell .utility-panel-tasks .task-filter-tabs button.task-filter-active {
+  border-color: rgba(129, 234, 208, .26);
+  background: rgba(129, 234, 208, .11);
+  color: #c6fff0;
+}
+
+.lifeat-shell .utility-panel-tasks .task-filter-tabs button.task-filter-active span {
+  background: rgba(129, 234, 208, .15);
+  color: #dffff7;
+}
+
+.lifeat-shell .utility-panel-tasks .tool-create-form {
+  border-color: rgba(129, 234, 208, .13);
+  background: linear-gradient(145deg, rgba(129, 234, 208, .045), rgba(167, 204, 255, .035));
+}
+
+.lifeat-shell .utility-panel-tasks .tool-create-form input {
+  border-color: rgba(173, 208, 232, .12);
+  background: rgba(4, 11, 18, .52);
+  color: #eaf5ff;
+}
+
+.lifeat-shell .utility-panel-tasks .tool-create-form input:focus {
+  border-color: rgba(129, 234, 208, .50);
+  box-shadow: 0 0 0 3px rgba(129, 234, 208, .07);
+}
+
+.lifeat-shell .utility-panel-tasks .tool-data-row {
+  border-color: rgba(173, 208, 232, .09);
+  border-left: 2px solid rgba(129, 234, 208, .45);
+  background: linear-gradient(110deg, rgba(114, 165, 192, .09), rgba(255, 255, 255, .025));
+}
+
+.lifeat-shell .utility-panel-tasks .tool-data-row:hover {
+  border-color: rgba(129, 234, 208, .28);
+  border-left-color: var(--fresh-mint);
+  background: rgba(129, 234, 208, .07);
+}
+
+.lifeat-shell .utility-panel-tasks .tool-data-done {
+  border-left-color: rgba(169, 154, 255, .35);
+  opacity: .76;
+}
+
+.lifeat-shell .utility-panel-tasks .tool-item-check {
+  border-color: rgba(129, 234, 208, .40) !important;
+  color: var(--fresh-mint);
+}
+
+.lifeat-shell .utility-panel-tasks .tool-item-copy strong {
+  color: #eaf5ff;
+}
+
+.lifeat-shell .utility-panel-tasks .tool-item-copy .task-deadline {
+  width: fit-content;
+  padding: 3px 7px;
+  border: 1px solid rgba(167, 204, 255, .12);
+  border-radius: 999px;
+  background: rgba(167, 204, 255, .06);
+  color: #adc4d6;
+}
+
+.lifeat-shell .utility-panel-tasks .tool-item-copy .task-deadline-overdue {
+  border-color: rgba(255, 158, 158, .22);
+  background: rgba(255, 130, 130, .09);
+  color: #ffb4b4;
+}
+
+.lifeat-shell .utility-panel-tasks .tool-item-copy .task-deadline-none {
+  border-style: dashed;
+  background: transparent;
+  color: #8193a2;
+}
+
+.lifeat-shell .utility-panel-tasks .tool-item-focus {
+  border-color: rgba(129, 234, 208, .20);
+  background: rgba(129, 234, 208, .08);
+  color: var(--fresh-mint);
+}
+
+.lifeat-shell .utility-panel-tasks .tool-item-focus:hover {
+  background: rgba(129, 234, 208, .18);
+  box-shadow: 0 0 18px rgba(129, 234, 208, .12);
+}
+
+.lifeat-shell .timer-widget {
+  border-color: rgba(129, 234, 208, .22);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(87, 198, 176, .13), transparent 36%),
+    radial-gradient(circle at 100% 0%, rgba(147, 132, 223, .15), transparent 34%),
+    linear-gradient(150deg, rgba(31, 43, 57, .98), rgba(12, 19, 28, .98));
+  box-shadow: 0 30px 78px rgba(0, 0, 0, .52), inset 0 1px rgba(220, 246, 255, .08);
+}
+
+.lifeat-shell .timer-widget::before {
+  background: linear-gradient(135deg, rgba(129, 234, 208, .08), transparent 34%, transparent 72%, rgba(167, 204, 255, .07));
+}
+
+.lifeat-shell .timer-profile-dot {
+  background: var(--fresh-mint);
+  box-shadow: 0 0 14px rgba(129, 234, 208, .70);
+}
+
+.lifeat-shell .timer-profile small,
+.lifeat-shell .timer-cycle-controls small {
+  color: #91a8ba;
+}
+
+.lifeat-shell .timer-profile strong {
+  color: #effaff;
+}
+
+.lifeat-shell .timer-dial {
+  background:
+    radial-gradient(circle, #14202b 57%, transparent 58%),
+    conic-gradient(from -90deg, var(--fresh-mint) var(--timer-progress), rgba(173, 208, 232, .11) 0);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .26), 0 0 32px rgba(129, 234, 208, .09);
+}
+
+.lifeat-shell .timer-dial::after {
+  border-color: rgba(129, 234, 208, .16);
+}
+
+.lifeat-shell .timer-dial-mode {
+  color: var(--fresh-mint);
+}
+
+.lifeat-shell .timer-value {
+  color: #f0f8ff;
+  text-shadow: 0 0 24px rgba(129, 234, 208, .12);
+}
+
+.lifeat-shell .timer-dial-subtitle {
+  color: #91a7b8;
+}
+
+.lifeat-shell .timer-start {
+  background: linear-gradient(120deg, #92f0d5, #a5c8ff);
+  color: #10212a;
+  box-shadow: 0 12px 28px rgba(91, 201, 179, .22), inset 0 1px rgba(255, 255, 255, .45);
+}
+
+.lifeat-shell .timer-start:hover {
+  box-shadow: 0 14px 34px rgba(91, 201, 179, .30);
+}
+
+.lifeat-shell .timer-reset,
+.lifeat-shell .timer-settings {
+  border-color: rgba(173, 208, 232, .13);
+  background: rgba(173, 208, 232, .07);
+  color: #c0d4e4;
+}
+
+.lifeat-shell .timer-modes {
+  border-color: rgba(173, 208, 232, .10);
+  background: rgba(4, 11, 18, .34);
+}
+
+.lifeat-shell .timer-modes button {
+  color: #9db0c0;
+}
+
+.lifeat-shell .timer-modes button.mode-current {
+  background: linear-gradient(120deg, rgba(129, 234, 208, .17), rgba(167, 204, 255, .14));
+  color: #d7fff4;
+  box-shadow: inset 0 0 0 1px rgba(129, 234, 208, .17);
+}
+
+.lifeat-shell .timer-cycle-controls button {
+  color: #9db0c0;
+}
+
+.lifeat-shell .timer-cycle-controls button span {
+  color: var(--fresh-blue);
+}
+
+.lifeat-shell .timer-cycle-controls button.timer-auto-active {
+  border-color: rgba(129, 234, 208, .20);
+  background: rgba(129, 234, 208, .10);
+  color: #c6fff0;
+}
+
+.lifeat-shell .timer-sync-note {
+  border-color: rgba(255, 158, 158, .20);
+  background: rgba(255, 130, 130, .08);
+  color: #ffc0c0;
+}
+
+.lifeat-shell .timer-plan-card {
+  border-color: rgba(129, 234, 208, .15);
+  background: linear-gradient(125deg, rgba(129, 234, 208, .09), rgba(167, 204, 255, .055));
+}
+
+.lifeat-shell .timer-plan-card > span {
+  background: rgba(129, 234, 208, .13);
+  color: var(--fresh-mint);
+}
+
+.lifeat-shell .timer-plan-card small {
+  color: var(--fresh-mint);
+}
+
+.lifeat-shell .timer-plan-card strong,
+.lifeat-shell .timer-history-heading strong,
+.lifeat-shell .timer-history-row > div strong {
+  color: #eaf5ff;
+  font-family: Inter, 'DM Sans', system-ui, sans-serif;
+  font-weight: 600;
+}
+
+.lifeat-shell .timer-stats-grid > div {
+  border-color: rgba(173, 208, 232, .10);
+  background: linear-gradient(145deg, rgba(114, 165, 192, .09), rgba(255, 255, 255, .025));
+}
+
+.lifeat-shell .timer-stats-grid strong {
+  color: #dffff7;
+  font-family: Inter, 'DM Sans', system-ui, sans-serif;
+  font-weight: 650;
+}
+
+.lifeat-shell .timer-stats-grid span,
+.lifeat-shell .timer-history-row > div small {
+  color: #9db2c4;
+}
+
+.lifeat-shell .timer-history-heading {
+  border-bottom-color: rgba(173, 208, 232, .12);
+}
+
+.lifeat-shell .timer-history-heading > div span {
+  color: var(--fresh-blue);
+}
+
+.lifeat-shell .timer-history-heading button {
+  border-color: rgba(129, 234, 208, .14);
+  background: rgba(129, 234, 208, .07);
+  color: var(--fresh-mint);
+}
+
+.lifeat-shell .timer-history-row {
+  border-bottom-color: rgba(173, 208, 232, .08);
+}
+
+.lifeat-shell .timer-history-row > span:last-child {
+  color: #b5cadd;
+}
+
+.lifeat-shell .utility-panel-tasks .task-summary-progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+}
+
+.lifeat-shell .utility-panel-tasks .task-summary-progress > span {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(5, 13, 22, .46);
+}
+
+.lifeat-shell .utility-panel-tasks .task-summary-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--fresh-mint), var(--fresh-blue));
+  box-shadow: 0 0 12px rgba(129, 234, 208, .32);
+  transition: width .35s ease;
+}
+
+.lifeat-shell .utility-panel-tasks .task-summary-progress small {
+  color: #a7bfd0;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.lifeat-shell .timer-widget[data-mode="Short Break"] .timer-dial {
+  background:
+    radial-gradient(circle, #14202b 57%, transparent 58%),
+    conic-gradient(from -90deg, #a7ccff var(--timer-progress), rgba(173, 208, 232, .11) 0);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .26), 0 0 32px rgba(167, 204, 255, .12);
+}
+
+.lifeat-shell .timer-widget[data-mode="Short Break"] .timer-dial-mode {
+  color: var(--fresh-blue);
+}
+
+.lifeat-shell .timer-widget[data-mode="Short Break"] .timer-modes button.mode-current {
+  background: rgba(167, 204, 255, .15);
+  color: #dceaff;
+  box-shadow: inset 0 0 0 1px rgba(167, 204, 255, .18);
+}
+
+.lifeat-shell .timer-widget[data-mode="Long Break"] .timer-dial {
+  background:
+    radial-gradient(circle, #14202b 57%, transparent 58%),
+    conic-gradient(from -90deg, #c7b4ff var(--timer-progress), rgba(173, 208, 232, .11) 0);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .26), 0 0 32px rgba(199, 180, 255, .12);
+}
+
+.lifeat-shell .timer-widget[data-mode="Long Break"] .timer-dial-mode {
+  color: #c7b4ff;
+}
+
+.lifeat-shell .timer-widget[data-mode="Long Break"] .timer-modes button.mode-current {
+  background: rgba(199, 180, 255, .15);
+  color: #eee6ff;
+  box-shadow: inset 0 0 0 1px rgba(199, 180, 255, .18);
+}
+
+.lifeat-shell .utility-panel ::-webkit-scrollbar {
+  width: 6px;
+}
+
+.lifeat-shell .utility-panel ::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(157, 194, 218, .24);
+}
+
+.lifeat-shell .utility-panel ::-webkit-scrollbar-thumb:hover {
+  background: rgba(129, 234, 208, .38);
+}
+
+.lifeat-shell .rail-tool.rail-active {
+  color: #e5fff7;
+  background:
+    radial-gradient(circle at 50% 15%, rgba(129, 234, 208, .18), transparent 70%),
+    linear-gradient(145deg, rgba(81, 166, 153, .26), rgba(100, 123, 190, .18));
+  box-shadow: inset 0 0 0 1px rgba(129, 234, 208, .20), 0 8px 20px rgba(0, 0, 0, .18);
+}
+
+.lifeat-shell .rail-tool.rail-active .rail-symbol,
+.lifeat-shell .rail-tool.rail-active > span:last-child {
+  color: #e5fff7;
+}
+
+.lifeat-shell .rail-tool.rail-active::before {
+  background: linear-gradient(180deg, #81ead0, #a7ccff);
+  box-shadow: 0 0 12px rgba(129, 234, 208, .36);
+}
+
+.lifeat-shell :is(.calendar-day, .calendar-nav button, .calendar-view-toggle button, .timer-start, .timer-reset, .timer-modes button, .task-filter-tabs button, .tool-item-focus, .tool-create-form button):focus-visible {
+  outline: 2px solid var(--fresh-mint);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .lifeat-shell .utility-panel-tasks .task-summary-chips span { padding-right: 3px; padding-left: 3px; font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lifeat-shell .timer-profile-dot,
+  .lifeat-shell .timer-dial-running {
+    animation: none;
+  }
+}
+
+/* Roomier sizing for the three productivity tools */
+@media (min-width: 761px) {
+  .lifeat-shell .floating-panel.utility-panel { width: min(490px, calc(100vw - 458px)); }
+  .lifeat-shell .utility-heading { height: 58px; min-height: 58px; font-size: 20px; }
+  .lifeat-shell .calendar-panel-content { padding: 20px; }
+  .lifeat-shell .calendar-month-row strong { font-size: 24px; }
+  .lifeat-shell .calendar-week-strip { gap: 8px; margin: 20px 0; }
+  .lifeat-shell .calendar-day { min-height: 76px; border-radius: 15px; }
+  .lifeat-shell .calendar-day > span { font-size: 13px; }
+  .lifeat-shell .calendar-day strong { font-size: 22px; }
+  .lifeat-shell .calendar-month-grid { gap: 6px; margin: 16px 0 18px; }
+  .lifeat-shell .calendar-month-day { min-height: 42px; }
+  .lifeat-shell .calendar-month-day strong { font-size: 14px; }
+  .lifeat-shell .calendar-agenda-heading { padding: 14px 4px; }
+  .lifeat-shell .calendar-agenda-heading strong { font-size: 17px; }
+  .lifeat-shell .calendar-agenda-heading span { font-size: 12px; }
+  .lifeat-shell .calendar-event { min-height: 58px; }
+  .lifeat-shell .calendar-empty { min-height: 145px; }
+  .lifeat-shell .calendar-add-form { padding: 10px; }
+  .lifeat-shell .calendar-add-form input { height: 44px; font-size: 14px; }
+  .lifeat-shell .calendar-add-form button { width: 44px; }
+  .lifeat-shell .utility-panel-tasks .utility-task-summary { padding: 17px; }
+  .lifeat-shell .utility-panel-tasks .utility-task-summary > div:first-child strong { font-size: 22px; }
+  .lifeat-shell .utility-panel-tasks .task-summary-chips span { padding: 6px 9px; font-size: 11px; }
+  .lifeat-shell .utility-panel-tasks .task-summary-progress > span { height: 7px; }
+  .lifeat-shell .utility-panel-tasks .task-toolbar { gap: 12px; }
+  .lifeat-shell .utility-panel-tasks .task-search { min-height: 40px; }
+  .lifeat-shell .utility-panel-tasks .task-filter-tabs button { min-height: 33px; font-size: 11px; }
+  .lifeat-shell .utility-panel-tasks .tool-create-form input { min-height: 44px; font-size: 14px; }
+  .lifeat-shell .utility-panel-tasks .tool-create-form button { min-height: 44px; font-size: 14px; }
+  .lifeat-shell .utility-panel-tasks .tool-data-row { min-height: 72px; padding: 12px; }
+  .lifeat-shell .utility-panel-tasks .tool-item-check,
+  .lifeat-shell .utility-panel-tasks .tool-item-focus { width: 30px; height: 30px; }
+  .lifeat-shell .utility-panel-tasks .tool-item-copy strong { font-size: 15px; }
+  .lifeat-shell .utility-panel-tasks .tool-item-copy small { font-size: 12px; }
+  .lifeat-shell .timer-widget { right: 8px; width: 350px; min-height: 330px; bottom: 86px; padding: 12px; }
+  .lifeat-shell .timer-main {
+    height: 190px;
+    grid-template-columns: 186px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+  }
+  .lifeat-shell .timer-dial { width: 186px; height: 186px; }
+  .lifeat-shell .timer-value { font-size: 50px; }
+  .lifeat-shell .timer-actions { width: auto; flex-direction: column; gap: 9px; }
+  .lifeat-shell .timer-start { width: 130px; height: 46px; font-size: 14px; }
+  .lifeat-shell .timer-reset { width: 46px; height: 46px; }
+  .lifeat-shell .timer-modes { height: 42px; }
+  .lifeat-shell .timer-modes button { height: 34px; min-width: 84px; font-size: 12px; }
+  .lifeat-shell .timer-cycle-controls { padding-top: 5px; }
+  .lifeat-shell .timer-cycle-controls button { font-size: 11px; }
+  .lifeat-shell .timer-cycle-controls small { font-size: 10px; }
+}
+
+@media (max-width: 760px) {
+  .lifeat-shell .calendar-day { min-height: 70px; }
+  .lifeat-shell .timer-dial { width: 164px; height: 164px; }
+  .lifeat-shell .timer-value { font-size: 44px; }
+  .lifeat-shell .tool-item-copy strong { font-size: 14px; }
+}

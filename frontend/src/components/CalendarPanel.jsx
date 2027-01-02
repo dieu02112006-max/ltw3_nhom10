@@ -128,9 +128,15 @@ export default function CalendarPanel({ session, onOpenAuth }) {
   }
 
   const monthFormatter = new Intl.DateTimeFormat('vi-VN', { month: 'long', year: 'numeric' });
-  const weekLabel = monthFormatter.format(weekDays[0]) === monthFormatter.format(weekDays[6])
-    ? monthFormatter.format(weekDays[0])
-    : `${monthFormatter.format(weekDays[0])} – ${monthFormatter.format(weekDays[6])}`;
+  const sameWeekMonth = weekDays[0].getMonth() === weekDays[6].getMonth()
+    && weekDays[0].getFullYear() === weekDays[6].getFullYear();
+  const sameWeekYear = weekDays[0].getFullYear() === weekDays[6].getFullYear();
+  const shortDateFormatter = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'short' });
+  const weekLabel = sameWeekMonth
+    ? `${weekDays[0].getDate()}–${weekDays[6].getDate()} ${monthFormatter.format(weekDays[0])}`
+    : sameWeekYear
+      ? `${shortDateFormatter.format(weekDays[0])} – ${shortDateFormatter.format(weekDays[6])}, ${weekDays[6].getFullYear()}`
+      : `${shortDateFormatter.format(weekDays[0])}, ${weekDays[0].getFullYear()} – ${shortDateFormatter.format(weekDays[6])}, ${weekDays[6].getFullYear()}`;
   const periodLabel = calendarView === 'month' ? monthFormatter.format(monthDays[15]) : weekLabel;
   const weekdayLabels = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(2024, 0, 1 + index);
